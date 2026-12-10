@@ -61,12 +61,14 @@ jobs:
         with:
           name: missions-db
           path: data/
+          run-id: ${{ github.event.workflow_run.id }}
 
       - name: Download ingest output
         uses: actions/download-artifact@v4
         with:
           name: ingest-output
           path: data/
+          run-id: ${{ github.event.workflow_run.id }}
 
       - name: Install dependencies
         run: |
