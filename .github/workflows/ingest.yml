@@ -64,16 +64,16 @@ jobs:
 
       - name: Commit and push DB
         if: github.ref == 'refs/heads/main'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          if [ -f data/missions.db ]; then
-            git add -f data/missions.db*
-            git diff --staged --quiet || git commit -m "chore: update missions.db [skip ci]"
-            git push
-          else
-            echo "DB file not found, skipping commit"
-          fi
+         run: |
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            if [ -f data/missions.db ]; then
+              git add -f data/missions.db*
+              git diff --staged --quiet || git commit -m "chore: update missions.db [skip ci]"
+              git push
+            else
+              echo "DB file not found, skipping commit"
+            fi
 
       - name: Upload ingest output
         uses: actions/upload-artifact@v4
