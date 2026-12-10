@@ -1,6 +1,6 @@
 # MissionRadar Free — Similarité Compétences (Jaccard + Pondération Expertise)
 
-from typing import List, Dict, Set
+from typing import List, Dict, Set, Any
 from config import get_profile
 
 
