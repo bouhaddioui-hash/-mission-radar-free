@@ -1,5 +1,4 @@
-# MissionRadar Free — Enrichissement Ollama (Post-Ingestion)
-# Skills, TJM, Location, Contract, Dates, Embeddings
+# Enrichissement offres avec Ollama (Post-Ingest)
 
 name: Enrich Offers
 
@@ -24,74 +23,72 @@ jobs:
     timeout-minutes: 20
     if: ${{ success() }}
 
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-steps:
-  - name: Checkout repository
-    uses: actions/checkout@v4
-    with:
-      fetch-depth: 0
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
 
-  - name: Setup Python
-    uses: actions/setup-python@v5
-    with:
-      python-version: '3.11'
-      cache: 'pip'
+      - name: Start Ollama
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          ollama serve &
+          sleep 10
+          echo "Waiting for Ollama to be ready..."
+          for i in {1..30}; do
+            if curl -sf http://localhost:11434/api/tags > /dev/null; then
+              echo "Ollama ready!"
+              break
+            fi
+            sleep 2
+          done
 
-  - name: Start Ollama
-    run: |
-      curl -fsSL https://ollama.com/install.sh | sh
-      ollama serve &
-      sleep 10
-      echo "Waiting for Ollama to be ready..."
-      for i in {1..30}; do
-        if curl -sf http://localhost:11434/api/tags > /dev/null; then
-          echo "Ollama ready!"
-          break
-        fi
-        sleep 2
-      done
+      - name: Pull Ollama models
+        run: |
+          ollama pull nomic-embed-text
+          ollama pull qwen2.5:7b
+          ollama pull llama3.2:3b || true
+          ollama pull gemma2:2b || true
 
-  - name: Pull Ollama models
-    run: |
-      ollama pull nomic-embed-text
-      ollama pull qwen2.5:7b
-      ollama pull llama3.2:3b || true
-      ollama pull gemma2:2b || true
+      - name: Download DB artifact from Ingest run
+        uses: actions/download-artifact@v4
+        with:
+          name: missions-db
+          path: data/
 
-  - name: Download DB artifact from Ingest run
-    uses: actions/download-artifact@v4
-    with:
-      name: missions-db
-      path: data/
-      # Télécharge depuis le run qui a déclenché ce workflow (Ingest Sources)
+      - name: Download ingest output
+        uses: actions/download-artifact@v4
+        with:
+          name: ingest-output
+          path: data/
 
-  - name: Download ingest output
-    uses: actions/download-artifact@v4
-    with:
-      name: ingest-output
-      path: data/
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
 
-  - name: Install dependencies
-    run: |
-      python -m pip install --upgrade pip
-      pip install -r requirements.txt
+      - name: Run enrichment
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: |
+          PYTHONPATH=src python src/enrich/run_enrichment.py
 
-  - name: Run enrichment
-    env:
-      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-    run: |
-      PYTHONPATH=src python src/enrich/run_enrichment.py
+      - name: Upload enriched DB
+        uses: actions/upload-artifact@v4
+        with:
+          name: missions-db-enriched
+          path: data/missions.db*
+          retention-days: 7
 
-  - name: Upload enriched DB
-    uses: actions/upload-artifact@v4
-    with:
-      name: missions-db-enriched
-      path: data/missions.db*
-      retention-days: 7
-
-  - name: Upload enrich output
-    uses: actions/upload-artifact@v4
-    with:
-      name: enrich-output
-      path: data/enrich_latest.json
-      retention-days: 2
+      - name: Upload enrich output
+        uses: actions/upload-artifact@v4
+        with:
+          name: enrich-output
+          path: data/enrich_latest.json
+          retention-days: 2
