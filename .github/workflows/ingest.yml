@@ -8,7 +8,7 @@ on:
   workflow_dispatch: {}      # Déclenchement manuel
 
 permissions:
-  contents: read
+  contents: write
   actions: read
 
 concurrency:
@@ -62,7 +62,7 @@ jobs:
         run: |
           PYTHONPATH=src python -m src.ingest.run_all
 
-  - name: Commit and push DB
+      - name: Commit and push DB
         if: github.ref == 'refs/heads/main'
         run: |
           git config user.name "github-actions[bot]"
