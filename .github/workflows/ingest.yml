@@ -64,7 +64,7 @@ jobs:
 
       - name: Commit and push DB
         if: github.ref == 'refs/heads/main'
-         run: |
+        run: |
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
             if [ -f data/missions.db ]; then
