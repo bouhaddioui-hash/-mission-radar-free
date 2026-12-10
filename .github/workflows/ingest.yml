@@ -60,7 +60,7 @@ jobs:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
           RSSHUB_URL: ${{ secrets.RSSHUB_URL }}
         run: |
-          python src/ingest/run_all.py
+          PYTHONPATH=src python src/ingest/run_all.py
 
       - name: Upload DB artifact
         uses: actions/upload-artifact@v4
