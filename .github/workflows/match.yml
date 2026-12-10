@@ -1,5 +1,5 @@
-# MissionRadar Free — Matching & Alerting (Post-Enrichment)
-# Hard filters + Skills + Semantic + LLM Judge → Alertes immédiates + Digest
+# MissionRadar Free — Matching & Alerting (Post-Enrich)
+# Lit la DB enrichie depuis le repo (commit par Enrich Offers)
 
 name: Match & Alert
 
@@ -10,7 +10,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
   actions: read
 
 concurrency:
@@ -25,10 +25,11 @@ jobs:
     if: ${{ success() }}
 
     steps:
-      - name: Checkout repository
+      - name: Checkout repository with enriched DB
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          clean: true
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -41,32 +42,26 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Download enriched DB
-        uses: actions/download-artifact@v4
-        with:
-          name: missions-db-enriched
-          path: data/
-
-      - name: Download enrich output
-        uses: actions/download-artifact@v4
-        with:
-          name: enrich-output
-          path: data/
-
       - name: Run matching
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: |
-          python -m src.match.run_matching
+          PYTHONPATH=src python src/match/run_matching.py
 
-      - name: Upload final DB
-        uses: actions/upload-artifact@v4
-        with:
-          name: missions-db-final
-          path: data/missions.db*
-          retention-days: 30
+      - name: Commit and push matched DB
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if [ -f data/missions.db ]; then
+            git add -f data/missions.db*
+            git diff --staged --quiet || git commit -m "chore: update matched missions.db [skip ci]"
+            git push
+          else
+            echo "DB file not found, skipping commit"
+          fi
 
       - name: Upload match output
         uses: actions/upload-artifact@v4
