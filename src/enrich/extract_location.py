@@ -1,7 +1,7 @@
 # MissionRadar Free — Extraction Localisation via Ollama
 
 import json
-from typing import Dict, Any
+from typing import List, Dict, Any
 from enrich.ollama_client import get_ollama_client
 from enrich.prompts import LOCATION_EXTRACTION_PROMPT, LOCATION_SCHEMA
 

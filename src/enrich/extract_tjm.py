@@ -1,7 +1,7 @@
 # MissionRadar Free — Extraction TJM via Ollama
 
 import json
-from typing import Dict, Any, Tuple
+from typing import List, Dict, Any, Tuple
 from enrich.ollama_client import get_ollama_client
 from enrich.prompts import TJM_EXTRACTION_PROMPT, TJM_SCHEMA
 

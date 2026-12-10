@@ -1,7 +1,7 @@
 # MissionRadar Free — Extraction Contrat + Formation/Jury via Ollama
 
 import json
-from typing import Dict, Any
+from typing import List, Dict, Any
 from enrich.ollama_client import get_ollama_client
 from enrich.prompts import CONTRACT_EXTRACTION_PROMPT, CONTRACT_SCHEMA
 

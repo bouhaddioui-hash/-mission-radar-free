@@ -1,7 +1,7 @@
 # MissionRadar Free — Extraction Date Publication + Durée/Démarrage via Ollama
 
 import json
-from typing import Dict, Any
+from typing import List, Dict, Any
 from enrich.ollama_client import get_ollama_client
 from enrich.prompts import DATE_EXTRACTION_PROMPT, DURATION_START_PROMPT
 
