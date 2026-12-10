@@ -1,0 +1,59 @@
+# MissionRadar Free — Modèles Ollama à puller
+# Utilisés dans les workflows GitHub Actions (step: ollama pull)
+
+models:
+  # Modèle principal pour extraction (skills, TJM, lieu, contrat, date)
+  # qwen2.5:7b = meilleur rapport qualité/poids pour extraction structurée
+  - name: "qwen2.5:7b"
+    purpose: "extraction"
+    size_gb: 4.7
+    params:
+      temperature: 0.1
+      num_predict: 1024
+      format: "json"
+    fallback: ["llama3.2:3b", "gemma2:2b"]
+
+  # Modèle d'embeddings (768 dimensions, excellent pour retrieval)
+  - name: "nomic-embed-text"
+    purpose: "embeddings"
+    size_gb: 0.274
+    params: {}
+    fallback: ["mxbai-embed-large", "all-minilm"]
+
+  # Modèle léger alternatif (si RAM limitée sur runner)
+  - name: "llama3.2:3b"
+    purpose: "extraction_fallback"
+    size_gb: 2.0
+    params:
+      temperature: 0.1
+      num_predict: 1024
+      format: "json"
+
+  # Modèle ultra-léger (dernier recours)
+  - name: "gemma2:2b"
+    purpose: "extraction_minimal"
+    size_gb: 1.6
+    params:
+      temperature: 0.1
+      num_predict: 512
+      format: "json"
+
+  # Embedding alternatif (1024 dim, plus lourd)
+  - name: "mxbai-embed-large"
+    purpose: "embeddings_fallback"
+    size_gb: 0.67
+    params: {}
+
+# Configuration Ollama server
+ollama:
+  host: "http://localhost:11434"
+  timeout_seconds: 120
+  keep_alive: "10m"  # Garde le modèle chargé entre appels
+  num_parallel: 2    # Parallélisation sur runner GitHub (2 CPU)
+
+# Ordre de pull dans le workflow (premier = prioritaire)
+pull_order:
+  - "nomic-embed-text"     # Petit, rapide, requis pour embeddings
+  - "qwen2.5:7b"           # Principal extraction
+  - "llama3.2:3b"          # Fallback
+  - "gemma2:2b"            # Fallback minimal

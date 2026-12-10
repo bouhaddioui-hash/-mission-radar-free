@@ -1,0 +1,83 @@
+# MissionRadar Free — Gitignore
+
+# Data & DB (générés, ne pas commiter)
+data/
+*.db
+*.db-*
+*.vec
+*.npy
+*.json
+!config/*.json.example
+!config/*.yaml
+!config/*.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+pip-wheel-metadata/
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Secrets & Keys (JAMAIS commiter)
+.env
+.env.local
+.env.*.local
+*.key
+*.pem
+credentials.json
+token.json
+
+# Logs
+*.log
+logs/
+
+# OS
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Testing
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Artifacts GitHub Actions (gérés par actions/upload-artifact)
+# Ne pas commiter les artefacts locaux
+artifacts/

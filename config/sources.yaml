@@ -1,0 +1,359 @@
+# MissionRadar Free — Configuration des sources
+# Active/désactive avec enabled: true/false
+# Les secrets (API keys) sont dans GitHub Secrets, pas ici
+
+sources:
+  # ============================================================
+  # APIs DIRECTES (REST/GraphQL) — Priorité haute, données structurées
+  # ============================================================
+  - name: collective
+    type: api
+    enabled: true
+    module: src.ingest.sources.collective
+    description: "Collective.work - Freelance tech France (API publique)"
+    params:
+      limit: 200
+      contract_types: ["freelance"]
+      locations: ["france"]
+      # Pas de clé API nécessaire
+
+  - name: kicklox
+    type: api
+    enabled: true
+    module: src.ingest.sources.kicklox
+    description: "Kicklox - Freelance IT France (API publique)"
+    params:
+      limit: 100
+      # Pas de clé API nécessaire
+
+  - name: indeed
+    type: api
+    enabled: true
+    module: src.ingest.sources.indeed
+    description: "Indeed Publisher API - Agrégateur global (25k req/mois gratuit)"
+    params:
+      publisher_id: "${INDEED_PUBLISHER_ID}"  # Dans GitHub Secrets
+      limit: 100
+      country: "fr"
+      radius: 50
+      # q (query) construit dynamiquement depuis profile.json
+
+  - name: techmeup
+    type: api
+    enabled: true
+    module: src.ingest.sources.techmeup
+    description: "TechMeUp - Senior tech freelance (API key gratuite)"
+    params:
+      api_key: "${TECHMEUP_API_KEY}"  # Dans GitHub Secrets
+      limit: 50
+
+  # ============================================================
+  # RSS NATIFS — Sites avec flux RSS officiels
+  # ============================================================
+  - name: malt
+    type: rss
+    enabled: true
+    module: src.ingest.sources.malt_rss
+    description: "Malt - Freelance tech (RSS avec filtres compétences/contrat/lieu)"
+    params:
+      urls:
+        - "https://www.malt.fr/projects/rss?skills=oracle,pl-sql,informatica,powercenter,idmc,iics,business-analyst,data-analyst,data-engineer,amoa,product-owner,data-product&contract=freelance&location=paris,remote"
+        - "https://www.malt.fr/projects/rss?skills=oracle,pl-sql,informatica,powercenter,idmc,iics&contract=freelance&location=lyon,remote"
+        - "https://www.malt.fr/projects/rss?skills=business-analyst,data-analyst,data-engineer,amoa,product-owner&contract=freelance&location=paris,remote"
+
+  - name: apec
+    type: rss
+    enabled: true
+    module: src.ingest.sources.apec_rss
+    description: "APEC - Cadres France (10 flux RSS ciblés)"
+    params:
+      urls:
+        - "https://www.apec.fr/candidat/recherche-emploi.html/emploi?motsCles=oracle+pl%2Fsql&typeContrat=M&lieux=75&teletravail=true&page=0&rss=true"
+        - "https://www.apec.fr/candidat/recherche-emploi.html/emploi?motsCles=informatica&typeContrat=M&lieux=75&teletravail=true&page=0&rss=true"
+        - "https://www.apec.fr/candidat/recherche-emploi.html/emploi?motsCles=business+analyst+data&typeContrat=M&lieux=75&teletravail=true&page=0&rss=true"
+        - "https://www.apec.fr/candidat/recherche-emploi.html/emploi?motsCles=data+engineer&typeContrat=M&lieux=75&teletravail=true&page=0&rss=true"
+        - "https://www.apec.fr/candidat/recherche-emploi.html/emploi?motsCles=amoa+data&typeContrat=M&lieux=75&teletravail=true&page=0&rss=true"
+        - "https://www.apec.fr/candidat/recherche-emploi.html/emploi?motsCles=product+owner+data&typeContrat=M&lieux=75&teletravail=true&page=0&rss=true"
+        - "https://www.apec.fr/candidat/recherche-emploi.html/emploi?motsCles=formateur+oracle&typeContrat=M&lieux=75&teletravail=true&page=0&rss=true"
+        - "https://www.apec.fr/candidat/recherche-emploi.html/emploi?motsCles=formateur+sql&typeContrat=M&lieux=75&teletravail=true&page=0&rss=true"
+        - "https://www.apec.fr/candidat/recherche-emploi.html/emploi?motsCles=formateur+data&typeContrat=M&lieux=75&teletravail=true&page=0&rss=true"
+        - "https://www.apec.fr/candidat/recherche-emploi.html/emploi?motsCles=jury+titre+professionnel&typeContrat=M&lieux=75&teletravail=true&page=0&rss=true"
+
+  - name: welcometothejungle
+    type: rss
+    enabled: true
+    module: src.ingest.sources.wttj_rss
+    description: "Welcome to the Jungle - Startup/Scale-up France (RSS)"
+    params:
+      urls:
+        - "https://www.welcometothejungle.com/fr/jobs/rss?query=freelance+oracle&refinementList%5Bcontract_type%5D%5B%5D=freelance&refinementList%5Boffice_location%5D%5B%5D=France"
+        - "https://www.welcometothejungle.com/fr/jobs/rss?query=freelance+informatica&refinementList%5Bcontract_type%5D%5B%5D=freelance&refinementList%5Boffice_location%5D%5B%5D=France"
+        - "https://www.welcometothejungle.com/fr/jobs/rss?query=freelance+data&refinementList%5Bcontract_type%5D%5B%5D=freelance&refinementList%5Boffice_location%5D%5B%5D=France"
+        - "https://www.welcometothejungle.com/fr/jobs/rss?query=freelance+business+analyst&refinementList%5Bcontract_type%5D%5B%5D=freelance&refinementList%5Boffice_location%5D%5B%5D=France"
+        - "https://www.welcometothejungle.com/fr/jobs/rss?query=freelance+architecte+donnees&refinementList%5Bcontract_type%5D%5B%5D=freelance&refinementList%5Boffice_location%5D%5B%5D=France"
+
+  - name: lesjeudis
+    type: rss
+    enabled: true
+    module: src.ingest.sources.lesjeudis_rss
+    description: "LesJeudis - IT France (RSS)"
+    params:
+      urls:
+        - "https://www.lesjeudis.com/rss/offres?contrat=freelance&motscles=oracle"
+        - "https://www.lesjeudis.com/rss/offres?contrat=freelance&motscles=informatica"
+        - "https://www.lesjeudis.com/rss/offres?contrat=freelance&motscles=data"
+        - "https://www.lesjeudis.com/rss/offres?contrat=freelance&motscles=business+analyst"
+        - "https://www.lesjeudis.com/rss/offres?contrat=freelance&motscles=architecte"
+
+  - name: welovedevs
+    type: rss
+    enabled: true
+    module: src.ingest.sources.welovedevs_rss
+    description: "WeLoveDevs - Dev France (RSS)"
+    params:
+      urls:
+        - "https://www.welovedevs.com/fr/jobs/rss?contract=freelance&search=oracle"
+        - "https://www.welovedevs.com/fr/jobs/rss?contract=freelance&search=informatica"
+        - "https://www.welovedevs.com/fr/jobs/rss?contract=freelance&search=data"
+
+  - name: codeur
+    type: rss
+    enabled: true
+    module: src.ingest.sources.codeur_rss
+    description: "Codeur.com - Freelance généraliste (RSS)"
+    params:
+      urls:
+        - "https://www.codeur.com/projects/feed/rss?type=freelance&skills=oracle,informatica,data,business-analyst,architecte"
+
+  - name: hopwork
+    type: rss
+    enabled: true
+    module: src.ingest.sources.hopwork_rss
+    description: "Hopwork - Freelance IT (RSS)"
+    params:
+      urls:
+        - "https://www.hopwork.fr/missions/rss?skills=oracle,informatica,data"
+
+  - name: octopus
+    type: rss
+    enabled: true
+    module: src.ingest.sources.octopus_rss
+    description: "Octopus - Data/Cloud freelance (RSS)"
+    params:
+      urls:
+        - "https://octopus.com/fr/missions/rss?contract=freelance"
+
+  - name: "404works"
+    type: rss
+    enabled: true
+    module: src.ingest.sources.four04works_rss
+    description: "404Works - Tech niche (RSS)"
+    params:
+      urls:
+        - "https://404works.com/jobs.rss?contract=freelance&search=oracle+informatica+data"
+
+  - name: regionsjob
+    type: rss
+    enabled: true
+    module: src.ingest.sources.regionsjob_rss
+    description: "RegionsJob - Régions France (RSS)"
+    params:
+      urls:
+        - "https://www.regionsjob.com/emploi/rss?contrat=freelance&motscles=oracle+informatica"
+        - "https://www.regionsjob.com/emploi/rss?contrat=freelance&motscles=data+business+analyst"
+
+  - name: cadremploi
+    type: rss
+    enabled: true
+    module: src.ingest.sources.cadremploi_rss
+    description: "Cadremploi - Cadres France (RSS)"
+    params:
+      urls:
+        - "https://www.cadremploi.fr/offres/rss?contrat=freelance&motscles=oracle+informatica"
+        - "https://www.cadremploi.fr/offres/rss?contrat=freelance&motscles=data"
+
+  - name: monster
+    type: rss
+    enabled: true
+    module: src.ingest.sources.monster_rss
+    description: "Monster France (RSS)"
+    params:
+      urls:
+        - "https://rss.monster.fr/flux/freelance/oracle-informatica-data"
+
+  - name: stepstone
+    type: rss
+    enabled: true
+    module: src.ingest.sources.stepstone_rss
+    description: "StepStone France (RSS)"
+    params:
+      urls:
+        - "https://www.stepstone.fr/emploi/rss?contract=freelance&keywords=oracle+informatica"
+
+  - name: jobteaser
+    type: rss
+    enabled: true
+    module: src.ingest.sources.jobteaser_rss
+    description: "JobTeaser - Jeunes diplômés (RSS)"
+    params:
+      urls:
+        - "https://www.jobteaser.com/fr/jobs/rss?contract=freelance&search=oracle+data"
+
+  - name: glassdoor
+    type: rss
+    enabled: true
+    module: src.ingest.sources.glassdoor_rss
+    description: "Glassdoor France (RSS)"
+    params:
+      urls:
+        - "https://www.glassdoor.fr/Job/rss.htm?keyword=freelance+oracle&locId=3060592&locT=C"
+        - "https://www.glassdoor.fr/Job/rss.htm?keyword=freelance+informatica&locId=3060592&locT=C"
+        - "https://www.glassdoor.fr/Job/rss.htm?keyword=freelance+data&locId=3060592&locT=C"
+
+  - name: freelance_info
+    type: rss
+    enabled: true
+    module: src.ingest.sources.freelance_info_rss
+    description: "Freelance-info.fr - Missions IT (RSS)"
+    params:
+      urls:
+        - "https://www.freelance-info.fr/missions/rss?skills=oracle,informatica,data"
+
+  # ============================================================
+  # GOOGLE ALERTS VIA GMAIL — Couverture TOTALE (tout ce que Google indexe)
+  # ============================================================
+  - name: google_alerts
+    type: gmail
+    enabled: true
+    module: src.ingest.sources.google_alerts
+    description: "Google Alerts → Gmail label 'Veille Missions' (couvre LinkedIn, WTTJ, entreprises, etc.)"
+    params:
+      label: "Veille Missions"
+      since_hours: 24
+      max_messages: 500
+      # Auth via GMAIL_REFRESH_TOKEN + CLIENT_ID/SECRET (GitHub Secrets)
+
+  # ============================================================
+  # RSSHUB SELF-HOSTED — Pour sites sans RSS (LinkedIn, etc.)
+  # ============================================================
+  - name: rsshub_linkedin
+    type: rss
+    enabled: false  # Activer si tu déploies RSSHub
+    module: src.ingest.sources.rsshub
+    description: "RSSHub → LinkedIn Jobs (nécessite instance RSSHub déployée)"
+    params:
+      url: "${RSSHUB_URL}/linkedin/jobs/oracle+informatica+data+freelance/france"
+
+  - name: rsshub_wttj
+    type: rss
+    enabled: false
+    module: src.ingest.sources.rsshub
+    description: "RSSHub → Welcome to the Jungle"
+    params:
+      url: "${RSSHUB_URL}/welcometothejungle/jobs/freelance+oracle+informatica+data"
+
+  - name: rsshub_glassdoor
+    type: rss
+    enabled: false
+    module: src.ingest.sources.rsshub
+    description: "RSSHub → Glassdoor"
+    params:
+      url: "${RSSHUB_URL}/glassdoor/jobs/freelance+oracle+informatica+data/france"
+
+# ============================================================
+# MOTS-CLÉS CIBLES — Utilisés pour filtrage local (post-fetch)
+# ============================================================
+target_keywords:
+  # Core métier
+  - "oracle"
+  - "pl/sql"
+  - "plsql"
+  - "informatica"
+  - "powercenter"
+  - "idmc"
+  - "iics"
+  - "business analyst"
+  - "amoa"
+  - "product owner"
+  - "data product"
+  - "data analyst"
+  - "data engineer"
+  - "data governance"
+  - "data quality"
+  - "chef de projet data"
+  - "décisionnel"
+  - "decisionnel"
+  - "reporting"
+  - "bi"
+  - "power bi"
+  - "talend"
+  - "etl"
+  - "elt"
+  - "sql"
+  - "postgresql"
+  - "mysql"
+  - "dba"
+  - "administration"
+  - "tuning"
+  - "modélisation"
+  - "merise"
+  - "uml"
+  - "recueil"
+  - "pilotage"
+  - "agile"
+  - "scrum"
+  - "data management"
+  - "gouvernance"
+  - "qualité"
+
+  # Formation / Jury
+  - "formateur"
+  - "enseignant"
+  - "vacataire"
+  - "intervenant"
+  - "pédagogique"
+  - "trainer"
+  - "jury"
+  - "titre professionnel"
+  - "rncp"
+  - "certification"
+  - "soutenance"
+  - "examen"
+  - "évaluateur"
+  - "correcteur"
+  - "membre de jury"
+  - "président de jury"
+
+  # Tech transverses (bonus)
+  - "python"
+  - "java"
+  - "javascript"
+  - "react"
+  - "angular"
+  - "node"
+  - "spring"
+  - "django"
+  - "devops"
+  - "cloud"
+  - "aws"
+  - "azure"
+  - "kubernetes"
+  - "docker"
+
+# Mots-clés d'exclusion (contrats non freelance)
+exclude_keywords:
+  - "cdi"
+  - "cdd"
+  - "stage"
+  - "alternance"
+  - "permanent"
+  - "salarié"
+  - "full-time"
+  - "temps plein"
+
+# Configuration globale ingestion
+ingestion:
+  max_workers: 10
+  timeout_seconds: 30
+  dedup_window_days: 30  # Fenêtre dédup (hash source+url)
+  min_relevance_score: 0.1  # Seuil minimal post-filtrage mots-clés

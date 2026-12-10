@@ -1,0 +1,238 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "MissionRadar Free — Profil utilisateur. COPIER vers config/profile.json et remplir.",
+  "version": "1.0",
+
+  "identity": {
+    "first_name": "Prénom",
+    "last_name": "Nom",
+    "email": "ton.email@example.com",
+    "phone": "+33 6 XX XX XX XX",
+    "linkedin_url": "https://linkedin.com/in/ton-profil",
+    "location_base": "Paris",
+    "willing_to_relocate": false
+  },
+
+  "cv": {
+    "text_path": "data/cv.txt",
+    "skills": [
+      "Oracle",
+      "PL/SQL",
+      "SQL",
+      "Informatica",
+      "PowerCenter",
+      "IDMC",
+      "IICS",
+      "Business Analysis",
+      "AMOA",
+      "Product Owner",
+      "Data Product",
+      "Data Analyst",
+      "Data Engineer",
+      "Data Governance",
+      "Data Quality",
+      "ETL",
+      "ELT",
+      "Talend",
+      "Power BI",
+      "BIRT",
+      "Reporting",
+      "PostgreSQL",
+      "MySQL",
+      "Sybase",
+      "SQL Server",
+      "T-SQL",
+      "DBA",
+      "Administration",
+      "Tuning",
+      "Modélisation",
+      "Merise",
+      "UML",
+      "Power AMC",
+      "Oracle Designer",
+      "Recueil de besoin",
+      "Gestion de projet",
+      "Pilotage",
+      "Agile",
+      "Scrum",
+      "Data Management",
+      "Gouvernance",
+      "Qualité"
+    ],
+    "expertise_level": {
+      "Oracle": "expert",
+      "PL/SQL": "expert",
+      "Informatica": "senior",
+      "PowerCenter": "senior",
+      "IDMC": "confirmé",
+      "IICS": "confirmé",
+      "Business Analysis": "senior",
+      "AMOA": "senior",
+      "Product Owner": "confirmé",
+      "Data Product": "confirmé",
+      "Data Analyst": "senior",
+      "Data Engineer": "junior",
+      "Data Governance": "confirmé",
+      "Data Quality": "confirmé",
+      "ETL": "senior",
+      "ELT": "confirmé",
+      "Talend": "confirmé",
+      "Power BI": "senior",
+      "PostgreSQL": "confirmé",
+      "MySQL": "confirmé",
+      "SQL Server": "confirmé",
+      "Merise": "senior",
+      "UML": "senior",
+      "Agile": "senior",
+      "Scrum": "senior",
+      "Data Management": "confirmé",
+      "Gouvernance": "confirmé",
+      "Qualité": "confirmé"
+    },
+    "years_experience": 15,
+    "certifications": [],
+    "languages": {
+      "fr": "natif",
+      "en": "professionnel"
+    }
+  },
+
+  "preferences": {
+    "contract_types": {
+      "accepted": ["freelance", "portage"],
+      "excluded": ["CDI", "CDD", "stage", "alternance", "permanent", "salarié", "full-time"]
+    },
+    "tjm": {
+      "min": 500,
+      "target": 650,
+      "max": 900,
+      "currency": "EUR"
+    },
+    "location": {
+      "base_city": "Paris",
+      "base_department": "75",
+      "base_region": "Île-de-France",
+      "max_commute_minutes": 90,
+      "accepted_cities": [
+        "Paris",
+        "Boulogne-Billancourt",
+        "Saint-Denis",
+        "Montreuil",
+        "Nanterre",
+        "Créteil",
+        "Versailles",
+        "Courbevoie",
+        "Rueil-Malmaison",
+        "Levallois-Perret",
+        "Issy-les-Moulineaux",
+        "Vincennes",
+        "Neuilly-sur-Seine",
+        "Rouen"
+      ],
+      "remote_france": true,
+      "remote_policy_preference": ["full_remote", "hybrid"],
+      "excluded_regions": []
+    },
+    "mission": {
+      "min_duration_months": 1,
+      "max_duration_months": 24,
+      "preferred_start": "ASAP",
+      "availability_date": "2026-01-15",
+      "notice_period_weeks": 0
+    },
+    "formation_jury": {
+      "accept": true,
+      "min_tjm": 250,
+      "max_tjm": 400,
+      "subjects": [
+        "Oracle",
+        "PL/SQL",
+        "SQL",
+        "Informatica",
+        "Talend",
+        "ETL",
+        "BI",
+        "Power BI",
+        "Data",
+        "Business Analysis",
+        "Gestion de projet",
+        "Merise",
+        "UML",
+        "Modélisation",
+        "Data Quality",
+        "Data Governance"
+      ],
+      "titles": [
+        "DWWM",
+        "CDA",
+        "Concepteur Développeur",
+        "Administrateur SI",
+        "Data Analyst",
+        "Chef de projet SI",
+        "MSc Data",
+        "BTS SIO",
+        "MIAGE",
+        "Licence MIAGE",
+        "Master MIAGE"
+      ],
+      "format_preference": ["distanciel", "hybride", "présentiel"],
+      "max_days_per_session": 10
+    }
+  },
+
+  "vigilances": [
+    "Oracle EBS",
+    "Oracle Financials",
+    "Oracle ERP",
+    "Corporate actions",
+    "Withholding tax",
+    "Asset servicing",
+    "Titres",
+    "Fiscalité"
+  ],
+
+  "matching": {
+    "weights": {
+      "skills_jaccard": 0.30,
+      "semantic_similarity": 0.30,
+      "llm_judge": 0.40
+    },
+    "thresholds": {
+      "tres_fort": 85,
+      "fort": 70,
+      "moyen": 55,
+      "faible": 40,
+      "exclu": 0
+    },
+    "hard_filters": {
+      "require_freelance_explicit": true,
+      "require_location_match": true,
+      "require_publication_fresh_hours": 72,
+      "exclude_vigilances": true
+    }
+  },
+
+  "notifications": {
+    "email": {
+      "enabled": true,
+      "recipient": "ton.email@example.com",
+      "min_score_for_alert": 70,
+      "min_score_for_digest": 55,
+      "send_immediate_for": ["TRES_FORT", "FORT"],
+      "daily_digest_time": "08:00",
+      "timezone": "Europe/Paris"
+    },
+    "slack": {
+      "enabled": false,
+      "webhook_url": "${SLACK_WEBHOOK_URL}",
+      "min_score": 80,
+      "channel": "#missions"
+    }
+  },
+
+  "metadata": {
+    "created_at": "2026-12-10T00:00:00Z",
+    "updated_at": "2026-12-10T00:00:00Z",
+    "version": 1
+  }
+}
