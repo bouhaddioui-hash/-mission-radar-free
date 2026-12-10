@@ -56,19 +56,24 @@ jobs:
           ollama pull llama3.2:3b || true
           ollama pull gemma2:2b || true
 
+
+      - name: Set trigger run ID
+        id: trigger-run
+        run: echo "run_id=${{ github.event.workflow_run.id }}" >> $GITHUB_OUTPUT
+
       - name: Download DB artifact from Ingest run
         uses: actions/download-artifact@v4
         with:
           name: missions-db
           path: data/
-          run-id: ${{ github.event.workflow_run.id }}
+          run-id: ${{ steps.trigger-run.outputs.run_id }}
 
       - name: Download ingest output
         uses: actions/download-artifact@v4
         with:
           name: ingest-output
           path: data/
-          run-id: ${{ github.event.workflow_run.id }}
+          run-id: ${{ steps.trigger-run.outputs.run_id }}
 
       - name: Install dependencies
         run: |
