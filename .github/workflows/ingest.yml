@@ -62,12 +62,14 @@ jobs:
         run: |
           PYTHONPATH=src python src/ingest/run_all.py
 
-      - name: Upload DB artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: missions-db
-          path: data/missions.db*
-          retention-days: 7
+  - name: Commit and push DB
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/missions.db*
+          git diff --staged --quiet || git commit -m "chore: update missions.db [skip ci]"
+          git push
 
       - name: Upload ingest output
         uses: actions/upload-artifact@v4
