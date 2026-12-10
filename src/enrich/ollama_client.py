@@ -7,7 +7,7 @@ import logging
 from typing import Dict, Any, List, Optional, Union
 from pathlib import Path
 
-from src.config import get_ollama_config
+from config import get_ollama_config
 
 logger = logging.getLogger(__name__)
 

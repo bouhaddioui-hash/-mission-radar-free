@@ -2,8 +2,8 @@
 
 import json
 from typing import Dict, Any, Tuple
-from src.enrich.ollama_client import get_ollama_client
-from src.enrich.prompts import TJM_EXTRACTION_PROMPT, TJM_SCHEMA
+from enrich.ollama_client import get_ollama_client
+from enrich.prompts import TJM_EXTRACTION_PROMPT, TJM_SCHEMA
 
 
 def extract_tjm(title: str, description: str) -> Dict[str, Any]:

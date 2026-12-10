@@ -3,8 +3,8 @@
 
 import numpy as np
 from typing import Dict, Any, Optional
-from src.enrich.embed import cosine_similarity as embed_cosine_sim, load_cv_embedding
-from src.ingest.store import get_embedding
+from enrich.embed import cosine_similarity as embed_cosine_sim, load_cv_embedding
+from ingest.store import get_embedding
 
 
 def compute_semantic_score(

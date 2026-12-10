@@ -2,8 +2,8 @@
 
 import json
 from typing import List, Dict, Any
-from src.enrich.ollama_client import get_ollama_client, build_extraction_prompt
-from src.enrich.prompts import SKILLS_EXTRACTION_PROMPT, TARGET_SKILLS, SKILLS_SCHEMA
+from enrich.ollama_client import get_ollama_client, build_extraction_prompt
+from enrich.prompts import SKILLS_EXTRACTION_PROMPT, TARGET_SKILLS, SKILLS_SCHEMA
 
 
 def extract_skills(title: str, description: str) -> List[str]:

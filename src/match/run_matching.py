@@ -9,11 +9,11 @@ from pathlib import Path
 from typing import List, Dict, Any
 from datetime import datetime, timezone
 
-from src.ingest.store import get_unmatched_offers, store_offers, init_database
-from src.match.score import compute_batch_scores
-from src.notify.resend_client import send_immediate_alert
-from src.notify.slack_webhook import send_slack_alert
-from src.config import get_profile
+from ingest.store import get_unmatched_offers, store_offers, init_database
+from match.score import compute_batch_scores
+from notify.resend_client import send_immediate_alert
+from notify.slack_webhook import send_slack_alert
+from config import get_profile
 
 
 def load_offers_from_file(path: Path) -> List[Dict[str, Any]]:
@@ -39,8 +39,8 @@ def main():
 
     if not offers:
         # Fallback DB
-        from src.ingest.store import get_unmatched_offers
-        from src.ingest.normalize import JobOffer
+        from ingest.store import get_unmatched_offers
+        from ingest.normalize import JobOffer
         db_offers = get_unmatched_offers(limit=500)
         offers = [o.model_dump() for o in db_offers]
         print(f"📥 Fallback DB: {len(offers)} offres")
@@ -95,7 +95,7 @@ def main():
     print(f"📱 Slack envoyés: {slack_sent}")
 
     # Stocker résultats en base
-    from src.ingest.normalize import JobOffer
+    from ingest.normalize import JobOffer
     job_offers = [JobOffer(**o) for o in scored_offers]
     stored = store_offers(job_offers)
     print(f"💾 {stored} offres mises à jour en base")

@@ -2,8 +2,8 @@
 
 import json
 from typing import Dict, Any
-from src.enrich.ollama_client import get_ollama_client
-from src.enrich.prompts import DATE_EXTRACTION_PROMPT, DURATION_START_PROMPT
+from enrich.ollama_client import get_ollama_client
+from enrich.prompts import DATE_EXTRACTION_PROMPT, DURATION_START_PROMPT
 
 
 def extract_publication_date(title: str, description: str, raw_date: str) -> Dict[str, Any]:

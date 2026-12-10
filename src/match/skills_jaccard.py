@@ -1,7 +1,7 @@
 # MissionRadar Free — Similarité Compétences (Jaccard + Pondération Expertise)
 
 from typing import List, Dict, Set
-from src.config import get_profile
+from config import get_profile
 
 
 def load_expertise_levels() -> Dict[str, str]:

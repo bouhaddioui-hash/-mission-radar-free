@@ -2,8 +2,8 @@
 
 import json
 from typing import Dict, Any
-from src.enrich.ollama_client import get_ollama_client
-from src.enrich.prompts import LOCATION_EXTRACTION_PROMPT, LOCATION_SCHEMA
+from enrich.ollama_client import get_ollama_client
+from enrich.prompts import LOCATION_EXTRACTION_PROMPT, LOCATION_SCHEMA
 
 
 DEPT_REGION_MAP = {

@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import List, Dict, Any, Optional, Tuple
 from datetime import datetime, timezone
 
-from src.ingest.normalize import JobOffer
+from ingest.normalize import JobOffer
 
 DB_PATH = Path(__file__).parent.parent.parent / "data" / "missions.db"
 DB_PATH.parent.mkdir(exist_ok=True)

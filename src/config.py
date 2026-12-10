@@ -8,7 +8,7 @@ import json
 from pydantic import BaseModel, Field
 from functools import lru_cache
 
-CONFIG_DIR = Path(__file__).parent.parent.parent / "config"
+CONFIG_DIR = Path(__file__).parent.parent / "config"
 
 class SourceConfig(BaseModel):
     name: str

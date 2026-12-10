@@ -2,8 +2,8 @@
 
 import json
 from typing import Dict, Any
-from src.enrich.ollama_client import get_ollama_client
-from src.enrich.prompts import CONTRACT_EXTRACTION_PROMPT, CONTRACT_SCHEMA
+from enrich.ollama_client import get_ollama_client
+from enrich.prompts import CONTRACT_EXTRACTION_PROMPT, CONTRACT_SCHEMA
 
 
 def extract_contract(title: str, description: str) -> Dict[str, Any]:
@@ -38,7 +38,7 @@ def extract_contract(title: str, description: str) -> Dict[str, Any]:
 
 def fallback_contract_extract(title: str, description: str) -> Dict[str, Any]:
     """Fallback heuristique"""
-    from src.ingest.normalize import (
+    from ingest.normalize import (
         detect_contract_type, detect_formation_jury, FREELANCE_KEYWORDS,
         EXCLUDED_CONTRACT_KEYWORDS, FORMATION_JURY_KEYWORDS
     )

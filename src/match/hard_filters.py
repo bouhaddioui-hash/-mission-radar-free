@@ -5,7 +5,7 @@ from typing import Dict, Any, List, Tuple
 from datetime import datetime, timezone, timedelta
 from dateutil import parser as date_parser
 
-from src.config import get_profile
+from config import get_profile
 
 
 def load_profile() -> Dict[str, Any]:

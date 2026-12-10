@@ -2,8 +2,8 @@
 
 import numpy as np
 from typing import List, Dict, Any, Optional
-from src.enrich.ollama_client import get_ollama_client
-from src.config import get_ollama_config
+from enrich.ollama_client import get_ollama_client
+from config import get_ollama_config
 
 
 def embed_text(text: str, model: str = None) -> np.ndarray:

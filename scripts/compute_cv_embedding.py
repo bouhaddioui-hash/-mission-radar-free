@@ -8,6 +8,7 @@ from pathlib import Path
 # Ajouter src au path
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
+# Import direct depuis les modules source (pas via package installé)
 from enrich.embed import embed_cv, save_cv_embedding
 
 

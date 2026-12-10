@@ -12,10 +12,10 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 
 # Imports locaux
-from src.config import get_enabled_sources, get_ingestion_config, get_target_keywords
-from src.ingest.normalize import JobOffer, normalize_job_offer, is_relevant
-from src.ingest.dedup import get_existing_hashes, deduplicate_offers
-from src.ingest.store import store_offers, init_database
+from config import get_enabled_sources, get_ingestion_config, get_target_keywords
+from ingest.normalize import JobOffer, normalize_job_offer, is_relevant
+from ingest.dedup import get_existing_hashes, deduplicate_offers
+from ingest.store import store_offers, init_database
 
 
 def import_source_module(module_path: str):

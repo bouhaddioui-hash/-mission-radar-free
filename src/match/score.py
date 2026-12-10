@@ -5,12 +5,12 @@ from typing import Dict, Any, Optional
 import numpy as np
 from datetime import datetime, timezone
 
-from src.match.hard_filters import apply_hard_filters, get_filter_verdict
-from src.match.skills_jaccard import compute_skills_score
-from src.match.cosine_sim import compute_semantic_score
-from src.match.llm_judge import llm_judge
-from src.config import get_profile
-from src.enrich.embed import load_cv_embedding
+from match.hard_filters import apply_hard_filters, get_filter_verdict
+from match.skills_jaccard import compute_skills_score
+from match.cosine_sim import compute_semantic_score
+from match.llm_judge import llm_judge
+from config import get_profile
+from enrich.embed import load_cv_embedding
 
 
 def compute_final_score(offer: Dict[str, Any]) -> Dict[str, Any]:

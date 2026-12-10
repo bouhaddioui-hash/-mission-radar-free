@@ -3,8 +3,8 @@
 
 import json
 from typing import Dict, Any, List
-from src.match.groq_client import get_groq_client
-from src.config import get_profile
+from match.groq_client import get_groq_client
+from config import get_profile
 
 
 JUDGE_PROMPT = """Tu es un expert recrutement freelance Data/BI/Oracle avec 15 ans d'expérience. Évalue l'adéquation entre un profil candidat et une mission.
@@ -138,9 +138,9 @@ def llm_judge(candidate_profile: Dict[str, Any], offer: Dict[str, Any]) -> Dict[
 
 def fallback_judge(profile: Dict[str, Any], offer: Dict[str, Any]) -> Dict[str, Any]:
     """Fallback heuristique si Groq indisponible"""
-    from src.match.hard_filters import apply_hard_filters
-    from src.match.skills_jaccard import compute_skills_score
-    from src.config import get_profile
+    from match.hard_filters import apply_hard_filters
+    from match.skills_jaccard import compute_skills_score
+    from config import get_profile
 
     # Filtres durs
     passed, reasons = apply_hard_filters(offer)

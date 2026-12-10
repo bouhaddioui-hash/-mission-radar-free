@@ -9,13 +9,13 @@ from pathlib import Path
 from typing import List, Dict, Any
 from datetime import datetime, timezone
 
-from src.ingest.store import get_unmatched_offers, store_offers, store_embeddings, init_database
-from src.enrich.extract_skills import enrich_offers_skills
-from src.enrich.extract_tjm import enrich_offers_tjm
-from src.enrich.extract_location import enrich_offers_location
-from src.enrich.extract_contract import enrich_offers_contract
-from src.enrich.extract_date import enrich_offers_dates
-from src.enrich.embed import embed_offers_batch
+from ingest.store import get_unmatched_offers, store_offers, store_embeddings, init_database
+from enrich.extract_skills import enrich_offers_skills
+from enrich.extract_tjm import enrich_offers_tjm
+from enrich.extract_location import enrich_offers_location
+from enrich.extract_contract import enrich_offers_contract
+from enrich.extract_date import enrich_offers_dates
+from enrich.embed import embed_offers_batch
 
 
 def load_offers_from_file(path: Path) -> List[Dict[str, Any]]:
@@ -49,7 +49,7 @@ def main():
 
     if not offers:
         # Fallback: charger depuis DB (non matchées)
-        from src.ingest.store import get_unmatched_offers
+        from ingest.store import get_unmatched_offers
         offers = [o.model_dump() for o in get_unmatched_offers(limit=500)]
         print(f"📥 Fallback DB: {len(offers)} offres non enrichies")
 
@@ -79,7 +79,7 @@ def main():
     embeddings = embed_offers_batch(offers)
 
     # Stocker en base
-    from src.ingest.normalize import JobOffer
+    from ingest.normalize import JobOffer
     job_offers = [JobOffer(**o) for o in offers]
     stored = store_offers(job_offers)
     print(f"💾 {stored} offres mises à jour en base")
