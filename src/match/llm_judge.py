@@ -101,7 +101,7 @@ def build_judge_prompt(candidate_profile: Dict[str, Any], offer: Dict[str, Any])
         location_raw=offer.get("location_raw", "Non précisé"),
         remote_policy=offer.get("remote_policy", "unknown"),
         tjm_min=offer.get("tjm_min") or "Non communiqué",
-        tjm_max=offer.get("tjm_max") or "Non communiqué"
+        tjm_max=offer.get("tjm_max") or "Non communiqué",
         duration=offer.get("duration", "Non précisée"),
         start_date=offer.get("start_date", "Non précisée"),
         is_formation_jury=offer.get("is_formation_jury", 0),
