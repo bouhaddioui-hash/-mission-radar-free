@@ -7,6 +7,7 @@ from typing import List, Dict, Any
 from datetime import datetime, timezone
 
 from src.ingest.normalize import JobOffer, FREELANCE_KEYWORDS, EXCLUDED_CONTRACT_KEYWORDS
+from src.ingest.http_client import get_http_client
 
 
 BASE_URL = "https://api.collective.work/v1/jobs"
@@ -36,7 +37,21 @@ def fetch(params: Dict[str, Any]) -> List[Dict[str, Any]]:
     page = 1
     per_page = min(50, limit)
 
-    with httpx.Client(timeout=30.0) as client:
+    # Headers anti-bot plus réalistes pour Collective (Cloudflare)
+    headers = {
+        "Accept": "application/json, text/plain, */*",
+        "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.8",
+        "Referer": "https://collective.work/",
+        "Origin": "https://collective.work",
+        "Sec-Fetch-Dest": "empty",
+        "Sec-Fetch-Mode": "cors",
+        "Sec-Fetch-Site": "same-site",
+        "Sec-CH-UA": '"Not_A Brand";v="8", "Chromium";v="120", "Google Chrome";v="120"',
+        "Sec-CH-UA-Mobile": "?0",
+        "Sec-CH-UA-Platform": '"Windows"',
+    }
+
+    with get_http_client(timeout=30.0, headers=headers) as client:
         while len(all_offers) < limit:
             request_params = {
                 "page": page,
@@ -53,10 +68,16 @@ def fetch(params: Dict[str, Any]) -> List[Dict[str, Any]]:
 
             try:
                 resp = client.get(BASE_URL, params=request_params)
+                if resp.status_code == 403:
+                    print(f"[WARN] Collective 403 - tentative avec délai...")
+                    import time
+                    time.sleep(2)
+                    # Retry once with extra headers
+                    resp = client.get(BASE_URL, params=request_params)
                 resp.raise_for_status()
                 data = resp.json()
             except Exception as e:
-                print(f"❌ Collective API error: {e}")
+                print(f"[ERROR] Collective API error: {e}")
                 break
 
             jobs = data.get("data", [])

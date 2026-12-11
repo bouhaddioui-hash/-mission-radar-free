@@ -28,8 +28,8 @@ def save_offers_to_file(offers: List[Dict[str, Any]], path: Path) -> None:
 
 
 def main():
-    print("🎯 MissionRadar Free — Matching Started")
-    print(f"⏰ {datetime.now(timezone.utc).isoformat()}")
+    print("[MissionRadar Free] Matching Started")
+    print(f"[{datetime.now(timezone.utc).isoformat()}]")
 
     init_database()
 
@@ -49,7 +49,7 @@ def main():
         print("📭 Aucune offre à matcher")
         return
 
-    print(f"🔄 Matching de {len(offers)} offres...")
+    print(f"[INFO] Matching de {len(offers)} offres...")
 
     # Calcul scores
     scored_offers = compute_batch_scores(offers)
@@ -72,7 +72,7 @@ def main():
         elif score >= min_digest:
             digest_offers.append(offer)
 
-    print(f"📊 Résultats:")
+    print(f"[RESULTS]")
     print(f"  - Alertes immédiates (≥{min_immediate}): {len(immediate_alerts)}")
     print(f"  - Pour digest (≥{min_digest}): {len(digest_offers)}")
 
@@ -91,14 +91,14 @@ def main():
         if send_slack_alert(offer, match_data):
             slack_sent += 1
 
-    print(f"📧 Emails envoyés: {email_sent}")
-    print(f"📱 Slack envoyés: {slack_sent}")
+    print(f"[EMAIL] Emails envoyés: {email_sent}")
+    print(f"[SLACK] Slack envoyés: {slack_sent}")
 
     # Stocker résultats en base
     from ingest.normalize import JobOffer
     job_offers = [JobOffer(**o) for o in scored_offers]
     stored = store_offers(job_offers)
-    print(f"💾 {stored} offres mises à jour en base")
+    print(f"[DB] {stored} offres mises à jour en base")
 
     # Sauvegarder pour digest
     output_path = Path(__file__).parent.parent.parent / "data" / "match_latest.json"
@@ -108,7 +108,7 @@ def main():
     digest_path = Path(__file__).parent.parent.parent / "data" / "digest_latest.json"
     save_offers_to_file(digest_offers, digest_path)
 
-    print("\n✅ Matching terminé")
+    print("\n[OK] Matching terminé")
 
 
 if __name__ == "__main__":

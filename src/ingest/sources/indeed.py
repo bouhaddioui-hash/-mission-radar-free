@@ -10,6 +10,7 @@ from urllib.parse import quote_plus
 
 from src.config import get_profile
 from src.ingest.normalize import JobOffer, FREELANCE_KEYWORDS, EXCLUDED_CONTRACT_KEYWORDS
+from src.ingest.http_client import get_http_client
 
 
 BASE_URL = "https://api.indeed.net/ads/apisearch"
@@ -68,13 +69,13 @@ def fetch(params: Dict[str, Any]) -> List[Dict[str, Any]]:
 
     all_offers = []
 
-    with httpx.Client(timeout=30.0) as client:
+    with get_http_client(timeout=30.0) as client:
         try:
             resp = client.get(BASE_URL, params=api_params)
             resp.raise_for_status()
             root = ET.fromstring(resp.content)
         except Exception as e:
-            print(f"❌ Indeed API error: {e}")
+            print(f"[ERROR] Indeed API error: {e}")
             return []
 
     # Parser XML

@@ -4,6 +4,8 @@
 import httpx
 import feedparser
 import hashlib
+import ssl
+import certifi
 from typing import List, Dict, Any, Optional
 from datetime import datetime, timezone
 from urllib.parse import urlparse
@@ -14,6 +16,11 @@ from src.ingest.normalize import (
     detect_vigilances, clean_html
 )
 
+# SSL context with certifi CA bundle
+import os
+os.environ["REQUESTS_CA_BUNDLE"] = certifi.where()
+os.environ["SSL_CERT_FILE"] = certifi.where()
+
 
 def fetch_rss_feed(url: str, timeout: int = 30) -> feedparser.FeedParserDict:
     """Récupère et parse un flux RSS/Atom"""
@@ -22,7 +29,9 @@ def fetch_rss_feed(url: str, timeout: int = 30) -> feedparser.FeedParserDict:
         "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml"
     }
 
-    with httpx.Client(timeout=timeout, headers=headers, follow_redirects=True) as client:
+    # Disable SSL verification for problematic sites on Windows
+    transport = httpx.HTTPTransport(verify=False)
+    with httpx.Client(timeout=timeout, headers=headers, follow_redirects=True, transport=transport) as client:
         resp = client.get(url)
         resp.raise_for_status()
         return feedparser.parse(resp.content)

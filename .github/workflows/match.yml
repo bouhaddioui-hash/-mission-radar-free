@@ -50,7 +50,7 @@ jobs:
         run: |
           PYTHONPATH=src python src/match/run_matching.py
 
-      - name: Commit and push matched DB
+       - name: Commit and push matched DB
         if: github.ref == 'refs/heads/main'
         run: |
           git config user.name "github-actions[bot]"
@@ -58,6 +58,7 @@ jobs:
           if [ -f data/missions.db ]; then
             git add -f data/missions.db*
             git diff --staged --quiet || git commit -m "chore: update matched missions.db [skip ci]"
+            git pull --rebase origin main
             git push
           else
             echo "DB file not found, skipping commit"

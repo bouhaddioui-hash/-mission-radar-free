@@ -7,6 +7,7 @@ from typing import List, Dict, Any
 from datetime import datetime, timezone
 
 from src.ingest.normalize import JobOffer, FREELANCE_KEYWORDS, EXCLUDED_CONTRACT_KEYWORDS
+from src.ingest.http_client import get_http_client
 
 
 BASE_URL = "https://api.kicklox.com/api/v1/missions"
@@ -31,12 +32,9 @@ def fetch(params: Dict[str, Any]) -> List[Dict[str, Any]]:
     page = 1
     per_page = min(50, limit)
 
-    headers = {
+    with get_http_client(timeout=30.0, headers={
         "Accept": "application/json",
-        "User-Agent": "MissionRadarFree/1.0"
-    }
-
-    with httpx.Client(timeout=30.0, headers=headers) as client:
+    }) as client:
         while len(all_offers) < limit:
             request_params = {
                 "page": page,

@@ -81,6 +81,7 @@ jobs:
           if [ -f data/missions.db ]; then
             git add -f data/missions.db*
             git diff --staged --quiet || git commit -m "chore: update enriched missions.db [skip ci]"
+            git pull --rebase origin main
             git push
           else
             echo "DB file not found, skipping commit"

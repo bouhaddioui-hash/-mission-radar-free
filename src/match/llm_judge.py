@@ -12,7 +12,7 @@ JUDGE_PROMPT = """Tu es un expert recrutement freelance Data/BI/Oracle avec 15 a
 === PROFIL CANDIDAT ===
 Compétences clés: {candidate_skills}
 Niveau d'expertise: {expertise_level}
-TJM visé: {tjm_min}-{tjm_target} €/jour
+TJM visé: {cand_tjm_min}-{tjm_target} €/jour
 Contrats acceptés: {contract_prefs}
 Localisation: {location_base}, max {max_commute} min trajet, remote France: {remote_france}
 Vigilances (exclure si présent): {vigilances}
@@ -25,7 +25,7 @@ Description: {description}
 Compétences demandées: {offer_skills}
 Contrat: {contract_type}
 Lieu: {location_raw} (Remote: {remote_policy})
-TJM: {tjm_min}-{tjm_max} €/jour
+TJM: {off_tjm_min}-{off_tjm_max} €/jour
 Durée: {duration}
 Démarrage: {start_date}
 Type formation/jury: {is_formation_jury} ({formation_type}, {formation_organisme})
@@ -45,7 +45,7 @@ Type formation/jury: {is_formation_jury} ({formation_type}, {formation_organisme
    - Formation/Jury: si concernée, sujets/TJM/organisme OK
 
 3. RÉPONSE JSON STRICTE:
-{{
+{
   "score": 0-100,
   "verdict": "EXCLU|FAIBLE|MOYEN|FORT|TRES_FORT",
   "reasoning": "Explication 2-3 phrases en français",
@@ -55,7 +55,7 @@ Type formation/jury: {is_formation_jury} ({formation_type}, {formation_organisme
   "location_fit": "OK|LONG_COMMUTE|REMOTE_ONLY|UNKNOWN",
   "contract_fit": "OK|EXCLUDED|UNKNOWN",
   "recommendation": "CANDIDATER_MAINTENANT|CANDIDATER_RAPIDEMENT|SURVEILLER|IGNORER"
-}}
+}
 
 VERDICTS:
 - TRES_FORT (85+): Match excellent, candidater immédiatement
@@ -82,7 +82,7 @@ def build_judge_prompt(candidate_profile: Dict[str, Any], offer: Dict[str, Any])
     return JUDGE_PROMPT.format(
         candidate_skills=", ".join(cv_skills[:20]),
         expertise_level=expertise_str,
-        tjm_min=tjm_prefs.get("min", 0),
+        cand_tjm_min=tjm_prefs.get("min", 0),
         tjm_target=tjm_prefs.get("target", 0),
         contract_prefs=", ".join(contract_prefs.get("accepted", ["freelance", "portage"])),
         location_base=loc_prefs.get("base_city", "Paris"),
@@ -101,7 +101,7 @@ def build_judge_prompt(candidate_profile: Dict[str, Any], offer: Dict[str, Any])
         location_raw=offer.get("location_raw", "Non précisé"),
         remote_policy=offer.get("remote_policy", "unknown"),
         tjm_min=offer.get("tjm_min") or "Non communiqué",
-        tjm_max=offer.get("tjm_max") or "Non communiqué",
+        tjm_max=offer.get("tjm_max") or "Non communiqué"
         duration=offer.get("duration", "Non précisée"),
         start_date=offer.get("start_date", "Non précisée"),
         is_formation_jury=offer.get("is_formation_jury", 0),

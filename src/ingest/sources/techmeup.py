@@ -6,6 +6,7 @@ from typing import List, Dict, Any
 from datetime import datetime, timezone
 
 from src.ingest.normalize import JobOffer, FREELANCE_KEYWORDS, EXCLUDED_CONTRACT_KEYWORDS
+from src.ingest.http_client import get_http_client
 
 
 BASE_URL = "https://api.techmeup.io/v1/jobs"
@@ -29,16 +30,14 @@ def fetch(params: Dict[str, Any]) -> List[Dict[str, Any]]:
 
     limit = params.get("limit", 50)
 
-    headers = {
-        "Authorization": f"Bearer {api_key}",
-        "Accept": "application/json"
-    }
-
     all_offers = []
     page = 1
     per_page = min(50, limit)
 
-    with httpx.Client(timeout=30.0, headers=headers) as client:
+    with get_http_client(timeout=30.0, headers={
+        "Authorization": f"Bearer {api_key}",
+        "Accept": "application/json"
+    }) as client:
         while len(all_offers) < limit:
             request_params = {"page": page, "per_page": per_page}
 
