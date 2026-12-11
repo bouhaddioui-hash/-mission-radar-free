@@ -8,9 +8,9 @@ from typing import List, Dict, Any
 from datetime import datetime, timezone
 from urllib.parse import quote_plus
 
-from src.config import get_profile
-from src.ingest.normalize import JobOffer, FREELANCE_KEYWORDS, EXCLUDED_CONTRACT_KEYWORDS
-from src.ingest.http_client import get_http_client
+from config import get_profile
+from ingest.normalize import JobOffer, FREELANCE_KEYWORDS, EXCLUDED_CONTRACT_KEYWORDS
+from ingest.http_client import get_http_client
 
 
 BASE_URL = "https://api.indeed.net/ads/apisearch"
@@ -111,7 +111,7 @@ def parse_indeed_job(elem) -> Dict[str, Any]:
     salary = get_text("salary")
 
     # URL nettoyée (Indeed ajoute des params de tracking)
-    from src.ingest.dedup import normalize_url
+    from ingest.dedup import normalize_url
     clean_url = normalize_url(url)
 
     # TJM depuis salary (format: "500-600 € par jour" ou similaire)

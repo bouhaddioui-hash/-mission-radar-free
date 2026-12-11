@@ -4,7 +4,7 @@ import os
 import resend
 from typing import Dict, Any, List, Optional
 
-from src.config import get_profile
+from config import get_profile
 
 
 def get_resend_client():
@@ -57,7 +57,7 @@ def send_immediate_alert(offer: Dict[str, Any], match: Dict[str, Any]) -> bool:
         print("⚠️ Email destinataire non configuré")
         return False
 
-    from src.notify.email_templates import render_single_alert
+    from notify.email_templates import render_single_alert
 
     subject = f"🎯 [{match.get('match_verdict', '')} {match.get('match_score', 0)}%] {offer.get('title', 'Nouvelle mission')}"
     html = render_single_alert(offer, match)
@@ -83,7 +83,7 @@ def send_daily_digest(offers: List[Dict[str, Any]]) -> bool:
         print("⚠️ Email destinataire non configuré")
         return False
 
-    from src.notify.email_templates import render_daily_digest
+    from notify.email_templates import render_daily_digest
     from datetime import datetime
 
     date_str = datetime.now().strftime("%d/%m/%Y")

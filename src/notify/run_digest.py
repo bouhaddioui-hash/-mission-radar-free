@@ -8,9 +8,9 @@ from pathlib import Path
 from typing import List, Dict, Any
 from datetime import datetime, timezone
 
-from src.ingest.store import get_matched_offers
-from src.notify.resend_client import send_daily_digest
-from src.config import get_profile
+from ingest.store import get_matched_offers
+from notify.resend_client import send_daily_digest
+from config import get_profile
 
 
 def load_offers_from_file(path: Path) -> List[Dict[str, Any]]:

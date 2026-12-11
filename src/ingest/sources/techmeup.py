@@ -5,8 +5,8 @@ import json
 from typing import List, Dict, Any
 from datetime import datetime, timezone
 
-from src.ingest.normalize import JobOffer, FREELANCE_KEYWORDS, EXCLUDED_CONTRACT_KEYWORDS
-from src.ingest.http_client import get_http_client
+from ingest.normalize import JobOffer, FREELANCE_KEYWORDS, EXCLUDED_CONTRACT_KEYWORDS
+from ingest.http_client import get_http_client
 
 
 BASE_URL = "https://api.techmeup.io/v1/jobs"

@@ -10,7 +10,7 @@ from typing import List, Dict, Any, Optional
 from datetime import datetime, timezone
 from urllib.parse import urlparse
 
-from src.ingest.normalize import (
+from ingest.normalize import (
     JobOffer, FREELANCE_KEYWORDS, EXCLUDED_CONTRACT_KEYWORDS,
     detect_contract_type, detect_remote_policy, detect_formation_jury,
     detect_vigilances, clean_html

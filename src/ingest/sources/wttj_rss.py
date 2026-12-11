@@ -1,9 +1,9 @@
 # MissionRadar Free — Source Welcome to the Jungle RSS
 
 from typing import List, Dict, Any
-from src.config import get_target_keywords
-from src.ingest.sources.rss_base import fetch_rss_source
-from src.ingest.normalize import JobOffer
+from config import get_target_keywords
+from ingest.sources.rss_base import fetch_rss_source
+from ingest.normalize import JobOffer
 
 
 def fetch(params: Dict[str, Any]) -> List[Dict[str, Any]]:

@@ -7,7 +7,7 @@ import feedparser
 from typing import Dict, Any, List
 from datetime import datetime, timezone
 
-from src.config import get_enabled_sources
+from config import get_enabled_sources
 
 
 HEALTHCHECKS_URL = "https://hc-ping.com"
