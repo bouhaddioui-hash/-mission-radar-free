@@ -1,7 +1,7 @@
 # MissionRadar Free — Agrégation Score Final
 # Combine: Hard Filters + Skills (Jaccard) + Semantic (Cosine) + LLM Judge
 
-from typing import Dict, Any, Optional
+from typing import Dict, Any, List
 import numpy as np
 from datetime import datetime, timezone
 
