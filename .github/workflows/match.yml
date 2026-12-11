@@ -50,7 +50,7 @@ jobs:
         run: |
           PYTHONPATH=src python src/match/run_matching.py
 
-       - name: Commit and push matched DB
+      - name: Commit and push matched DB
         if: github.ref == 'refs/heads/main'
         run: |
           git config user.name "github-actions[bot]"
