@@ -2,7 +2,7 @@
 # Embeddings CV vs Offre via nomic-embed-text (768 dim)
 
 import numpy as np
-from typing import Dict, Any, Optional
+from typing import Dict, Any, Optional, List
 from enrich.embed import cosine_similarity as embed_cosine_sim, load_cv_embedding
 from ingest.store import get_embedding
 
