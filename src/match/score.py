@@ -1,4 +1,4 @@
-# MissionRadar Free — Agrégation Score Final
+# MissionRadar Free  --  Agregation Score Final
 # Combine: Hard Filters + Skills (Jaccard) + Semantic (Cosine) + LLM Judge
 
 from typing import Dict, Any, List
@@ -31,7 +31,7 @@ def compute_final_score(offer: Dict[str, Any]) -> Dict[str, Any]:
         "exclu": 0
     })
 
-    # 1. HARD FILTERS (éliminatoires)
+    # 1. HARD FILTERS (eliminatoires)
     hard_passed, hard_reasons = apply_hard_filters(offer)
     if not hard_passed:
         return {
@@ -45,12 +45,12 @@ def compute_final_score(offer: Dict[str, Any]) -> Dict[str, Any]:
             "match_tjm_fit": "UNKNOWN",
             "match_location_fit": "EXCLUDED",
             "match_contract_fit": "EXCLUDED",
-            "match_reasoning": "Filtres durs échoués: " + "; ".join(hard_reasons),
+            "match_reasoning": "Filtres durs echoues: " + "; ".join(hard_reasons),
             "match_recommendation": "IGNORER",
             "matched_at": datetime.now(timezone.utc).isoformat()
         }
 
-    # 2. SKILLS SCORE (Jaccard pondéré)
+    # 2. SKILLS SCORE (Jaccard pondere)
     cand_skills = profile.get("cv", {}).get("skills", [])
     offer_skills = offer.get("skills", [])
     expertise = profile.get("cv", {}).get("expertise_level", {})
@@ -67,7 +67,7 @@ def compute_final_score(offer: Dict[str, Any]) -> Dict[str, Any]:
     llm_result = llm_judge(profile, offer)
     llm_score = llm_result.get("score", 50)  # 0-100
 
-    # 5. AGRÉGATION PONDÉRÉE
+    # 5. AGREGATION PONDEREE
     final_score = (
         weights.get("skills_jaccard", 0.30) * skills_score +
         weights.get("semantic_similarity", 0.30) * semantic_score +
@@ -98,7 +98,7 @@ def compute_final_score(offer: Dict[str, Any]) -> Dict[str, Any]:
     else:
         recommendation = "IGNORER"
 
-    # 8. CONSTRUIRE RÉSULTAT COMPLET
+    # 8. CONSTRUIRE RESULTAT COMPLET
     return {
         "match_score": final_score,
         "match_verdict": verdict,
@@ -126,8 +126,8 @@ def compute_batch_scores(offers: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
             offer.update(score_data)
             results.append(offer)
         except Exception as e:
-            print(f"⚠️ Scoring failed for {offer.get('id', 'unknown')}: {e}")
-            # Score par défaut
+            print(f"[WARN] Scoring failed for {offer.get('id', 'unknown')}: {e}")
+            # Score par defaut
             offer.update({
                 "match_score": 0,
                 "match_verdict": "EXCLU",

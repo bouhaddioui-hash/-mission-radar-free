@@ -1,4 +1,4 @@
-# MissionRadar Free — Extraction Compétences via Ollama
+# MissionRadar Free  --  Extraction Competences via Ollama
 
 import json
 from typing import List, Dict, Any
@@ -7,7 +7,7 @@ from enrich.prompts import SKILLS_EXTRACTION_PROMPT, TARGET_SKILLS, SKILLS_SCHEM
 
 
 def extract_skills(title: str, description: str) -> List[str]:
-    """Extrait les compétences normalisées depuis titre + description"""
+    """Extrait les competences normalisees depuis titre + description"""
 
     client = get_ollama_client()
 
@@ -39,18 +39,18 @@ def extract_skills(title: str, description: str) -> List[str]:
                         normalized.append(target)
                     break
             else:
-                # Si pas dans liste cible mais technique, garder (normalisé PascalCase)
+                # Si pas dans liste cible mais technique, garder (normalise PascalCase)
                 normalized.append(skill_clean.title())
 
         return normalized[:20]
 
     except Exception as e:
-        print(f"⚠️ Skills extraction failed: {e}")
+        print(f"[WARN] Skills extraction failed: {e}")
         return fallback_skills_extract(title, description)
 
 
 def fallback_skills_extract(title: str, description: str) -> List[str]:
-    """Fallback sans LLM: regex sur mots-clés connus"""
+    """Fallback sans LLM: regex sur mots-cles connus"""
     found = []
     full_text = f"{title} {description}".lower()
     for skill in TARGET_SKILLS:
@@ -60,7 +60,7 @@ def fallback_skills_extract(title: str, description: str) -> List[str]:
 
 
 def enrich_offers_skills(offers: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    """Enrichit une liste d'offres avec compétences"""
+    """Enrichit une liste d'offres avec competences"""
     for offer in offers:
         title = offer.get("title", "")
         desc = offer.get("description_clean", offer.get("description", ""))

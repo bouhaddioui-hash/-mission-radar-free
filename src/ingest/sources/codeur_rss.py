@@ -1,4 +1,4 @@
-# MissionRadar Free — Source Codeur.com RSS
+# MissionRadar Free  --  Source Codeur.com RSS
 
 from typing import List, Dict, Any
 from config import get_target_keywords
@@ -9,7 +9,7 @@ from ingest.normalize import JobOffer
 def fetch(params: Dict[str, Any]) -> List[Dict[str, Any]]:
     urls = params.get("urls", [])
     if not urls:
-        print("⚠️ Codeur: pas d'URLs configurées")
+        print("[WARN] Codeur: pas d'URLs configurees")
         return []
 
     keywords = get_target_keywords().include

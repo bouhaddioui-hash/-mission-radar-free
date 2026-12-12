@@ -1,4 +1,4 @@
-# MissionRadar Free — Source TechMeUp API
+# MissionRadar Free  --  Source TechMeUp API
 
 import httpx
 import json
@@ -15,17 +15,17 @@ TARGET_KEYWORDS = [
     "oracle", "pl/sql", "plsql", "informatica", "powercenter", "idmc", "iics",
     "business analyst", "amoa", "product owner", "data product", "data analyst",
     "data engineer", "data governance", "data quality", "chef de projet data",
-    "décisionnel", "decisionnel", "reporting", "bi", "power bi", "talend",
+    "decisionnel", "decisionnel", "reporting", "bi", "power bi", "talend",
     "etl", "elt", "sql", "postgresql", "mysql", "dba", "administration",
-    "tuning", "modélisation", "merise", "uml", "recueil", "pilotage",
-    "agile", "scrum", "data management", "gouvernance", "qualité"
+    "tuning", "modelisation", "merise", "uml", "recueil", "pilotage",
+    "agile", "scrum", "data management", "gouvernance", "qualite"
 ]
 
 
 def fetch(params: Dict[str, Any]) -> List[Dict[str, Any]]:
     api_key = params.get("api_key")
     if not api_key:
-        print("⚠️ TechMeUp: API key manquante")
+        print("[WARN] TechMeUp: API key manquante")
         return []
 
     limit = params.get("limit", 50)
@@ -46,7 +46,7 @@ def fetch(params: Dict[str, Any]) -> List[Dict[str, Any]]:
                 resp.raise_for_status()
                 data = resp.json()
             except Exception as e:
-                print(f"❌ TechMeUp API error: {e}")
+                print(f"[ERROR] TechMeUp API error: {e}")
                 break
 
             jobs = data.get("data", [])

@@ -1,5 +1,5 @@
-# MissionRadar Free — Healthcheck Sources
-# Vérifie accessibilité de chaque source → Ping Healthchecks.io
+# MissionRadar Free  --  Healthcheck Sources
+# Verifie accessibilite de chaque source -> Ping Healthchecks.io
 
 import os
 import httpx
@@ -14,7 +14,7 @@ HEALTHCHECKS_URL = "https://hc-ping.com"
 
 
 def check_rss_feed(url: str, timeout: int = 10) -> Dict[str, Any]:
-    """Vérifie un flux RSS"""
+    """Verifie un flux RSS"""
     try:
         with httpx.Client(timeout=timeout, follow_redirects=True) as client:
             resp = client.get(url, headers={"User-Agent": "MissionRadarHealthcheck/1.0"})
@@ -33,7 +33,7 @@ def check_rss_feed(url: str, timeout: int = 10) -> Dict[str, Any]:
 
 
 def check_api_endpoint(url: str, params: Dict = None, timeout: int = 10) -> Dict[str, Any]:
-    """Vérifie un endpoint API"""
+    """Verifie un endpoint API"""
     try:
         with httpx.Client(timeout=timeout) as client:
             resp = client.get(url, params=params)
@@ -51,7 +51,7 @@ def check_api_endpoint(url: str, params: Dict = None, timeout: int = 10) -> Dict
 
 
 def check_gmail_api() -> Dict[str, Any]:
-    """Vérifie Gmail API (label Veille Missions)"""
+    """Verifie Gmail API (label Veille Missions)"""
     try:
         from google.oauth2.credentials import Credentials
         from googleapiclient.discovery import build
@@ -80,9 +80,9 @@ def check_gmail_api() -> Dict[str, Any]:
 
 
 def check_rsshub(url: str) -> Dict[str, Any]:
-    """Vérifie instance RSSHub"""
+    """Verifie instance RSSHub"""
     if not url or "${RSSHUB_URL}" in url:
-        return {"status": "skipped", "reason": "RSSHUB_URL non configuré"}
+        return {"status": "skipped", "reason": "RSSHUB_URL non configure"}
     return check_rss_feed(url)
 
 
@@ -119,7 +119,7 @@ def run_healthchecks() -> Dict[str, Any]:
                 elif name == "kicklox":
                     result = check_api_endpoint("https://api.kicklox.com/api/v1/missions", {"limit": 1})
                 else:
-                    result = {"status": "skipped", "reason": "API non testée"}
+                    result = {"status": "skipped", "reason": "API non testee"}
 
             elif source.type == "gmail":
                 result = check_gmail_api()
@@ -149,10 +149,10 @@ def ping_healthchecks_io(results: Dict[str, Any]) -> bool:
     """Envoie ping vers Healthchecks.io"""
     key = os.getenv("HEALTHCHECKS_IO_KEY")
     if not key:
-        print("⚠️ HEALTHCHECKS_IO_KEY non configuré")
+        print("[WARN] HEALTHCHECKS_IO_KEY non configure")
         return False
 
-    # Déterminer statut global
+    # Determiner statut global
     summary = results["summary"]
     if summary["error"] > 0:
         status = "fail"
@@ -168,31 +168,31 @@ def ping_healthchecks_io(results: Dict[str, Any]) -> bool:
             resp = client.post(url, json={"status": status, "data": results})
             return resp.status_code == 200
     except Exception as e:
-        print(f"❌ Healthchecks.io ping failed: {e}")
+        print(f"[ERROR] Healthchecks.io ping failed: {e}")
         return False
 
 
 def main():
-    print("🏥 MissionRadar Free — Healthcheck")
-    print(f"⏰ {datetime.now(timezone.utc).isoformat()}")
+    print("🏥 MissionRadar Free  --  Healthcheck")
+    print(f"[TIME] {datetime.now(timezone.utc).isoformat()}")
 
     results = run_healthchecks()
 
-    print(f"\n📊 Résultats:")
+    print(f"\n[STATS] Resultats:")
     for name, check in results["checks"].items():
         status = check.get("status", "unknown")
-        icon = {"ok": "✅", "warning": "⚠️", "error": "❌", "skipped": "⏭️"}.get(status, "❓")
+        icon = {"ok": "[OK]", "warning": "[WARN]", "error": "[ERROR]", "skipped": "[SKIP]"}.get(status, "[UNKNOWN]")
         print(f"  {icon} {name}: {status}")
         if status == "error":
-            print(f"      → {check.get('error', check.get('http_code', 'Unknown'))}")
+            print(f"      -> {check.get('error', check.get('http_code', 'Unknown'))}")
 
-    print(f"\n📈 Résumé: {results['summary']}")
+    print(f"\n[CHART] Resume: {results['summary']}")
 
     # Ping Healthchecks.io
     if ping_healthchecks_io(results):
-        print("📡 Healthchecks.io ping envoyé")
+        print("📡 Healthchecks.io ping envoye")
     else:
-        print("⚠️ Healthchecks.io ping échoué (clé manquante ou erreur)")
+        print("[WARN] Healthchecks.io ping echoue (cle manquante ou erreur)")
 
     # Exit code pour GitHub Actions
     if results["summary"]["error"] > 0:

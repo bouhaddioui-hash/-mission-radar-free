@@ -1,5 +1,5 @@
-# MissionRadar Free — Source Kicklox
-# API publique : https://api.kicklox.com (documentation limitée, reverse-engineered)
+# MissionRadar Free  --  Source Kicklox
+# API publique : https://api.kicklox.com (documentation limitee, reverse-engineered)
 
 import httpx
 import json
@@ -16,15 +16,15 @@ TARGET_KEYWORDS = [
     "oracle", "pl/sql", "plsql", "informatica", "powercenter", "idmc", "iics",
     "business analyst", "amoa", "product owner", "data product", "data analyst",
     "data engineer", "data governance", "data quality", "chef de projet data",
-    "décisionnel", "decisionnel", "reporting", "bi", "power bi", "talend",
+    "decisionnel", "decisionnel", "reporting", "bi", "power bi", "talend",
     "etl", "elt", "sql", "postgresql", "mysql", "dba", "administration",
-    "tuning", "modélisation", "merise", "uml", "recueil", "pilotage",
-    "agile", "scrum", "data management", "gouvernance", "qualité"
+    "tuning", "modelisation", "merise", "uml", "recueil", "pilotage",
+    "agile", "scrum", "data management", "gouvernance", "qualite"
 ]
 
 
 def fetch(params: Dict[str, Any]) -> List[Dict[str, Any]]:
-    """Récupère les missions depuis Kicklox API"""
+    """Recupere les missions depuis Kicklox API"""
 
     limit = params.get("limit", 100)
 
@@ -51,7 +51,7 @@ def fetch(params: Dict[str, Any]) -> List[Dict[str, Any]]:
                 resp.raise_for_status()
                 data = resp.json()
             except Exception as e:
-                print(f"❌ Kicklox API error: {e}")
+                print(f"[ERROR] Kicklox API error: {e}")
                 # Fallback: essayer de scraper la page web
                 return fetch_fallback(limit)
 
@@ -80,13 +80,13 @@ def fetch(params: Dict[str, Any]) -> List[Dict[str, Any]]:
 
 def fetch_fallback(limit: int) -> List[Dict[str, Any]]:
     """Fallback: scraping page web Kicklox"""
-    # À implémenter si API ne marche pas
-    print("⚠️ Kicklox fallback non implémenté")
+    # A implementer si API ne marche pas
+    print("[WARN] Kicklox fallback non implemente")
     return []
 
 
 def filter_relevant(jobs: List[Dict]) -> List[Dict]:
-    """Filtre local par mots-clés"""
+    """Filtre local par mots-cles"""
     relevant = []
     for job in jobs:
         text = f"{job.get('title', '')} {job.get('description', '')}".lower()
@@ -106,7 +106,7 @@ def filter_relevant(jobs: List[Dict]) -> List[Dict]:
 
 
 def kicklox_to_raw(job: Dict) -> Dict[str, Any]:
-    """Convertit format Kicklox → dict brut"""
+    """Convertit format Kicklox -> dict brut"""
 
     # Kicklox structure peut varier
     location = job.get("location", {})

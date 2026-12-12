@@ -1,5 +1,5 @@
-# MissionRadar Free — Source APEC RSS
-# 10 flux RSS ciblés configurés dans sources.yaml
+# MissionRadar Free  --  Source APEC RSS
+# 10 flux RSS cibles configures dans sources.yaml
 
 from typing import List, Dict, Any
 from config import get_target_keywords
@@ -10,7 +10,7 @@ from ingest.normalize import JobOffer
 def fetch(params: Dict[str, Any]) -> List[Dict[str, Any]]:
     urls = params.get("urls", [])
     if not urls:
-        print("⚠️ APEC: pas d'URLs configurées")
+        print("[WARN] APEC: pas d'URLs configurees")
         return []
 
     keywords = get_target_keywords().include

@@ -1,5 +1,5 @@
-# MissionRadar Free — Runner d'ingestion principal
-# Lance toutes les sources activées, normalise, dédup, stocke
+# MissionRadar Free  --  Runner d'ingestion principal
+# Lance toutes les sources activees, normalise, dedup, stocke
 
 #!/usr/bin/env python3
 
@@ -24,12 +24,12 @@ def import_source_module(module_path: str):
     try:
         return importlib.import_module(module_path)
     except ImportError as e:
-        print(f"❌ Module non trouvé: {module_path} — {e}")
+        print(f"[ERROR] Module non trouve: {module_path}  --  {e}")
         return None
 
 
 def run_source(source_config) -> List[JobOffer]:
-    """Exécute une source et retourne des JobOffers normalisées"""
+    """Execute une source et retourne des JobOffers normalisees"""
     module = import_source_module(source_config.module)
     if not module:
         return []
@@ -43,14 +43,14 @@ def run_source(source_config) -> List[JobOffer]:
         elif hasattr(module, 'main'):
             raw_offers = module.main(params)
         else:
-            print(f"⚠️ {source_config.name}: pas de fonction fetch() ou main()")
+            print(f"[WARN] {source_config.name}: pas de fonction fetch() ou main()")
             return []
 
         if not raw_offers:
-            print(f"📭 {source_config.name}: 0 offres brutes")
+            print(f"[EMPTY] {source_config.name}: 0 offres brutes")
             return []
 
-        print(f"📥 {source_config.name}: {len(raw_offers)} offres brutes")
+        print(f"[FILE] {source_config.name}: {len(raw_offers)} offres brutes")
 
         # Normalisation
         normalized = []
@@ -61,31 +61,31 @@ def run_source(source_config) -> List[JobOffer]:
                 elif isinstance(raw, dict):
                     offer = normalize_job_offer(raw, source_config.name)
                 else:
-                    print(f"⚠️ Format inattendu: {type(raw)}")
+                    print(f"[WARN] Format inattendu: {type(raw)}")
                     continue
 
-                # Vérifier ID
+                # Verifier ID
                 if not offer.id:
-                    print(f"⚠️ Offre sans ID: {offer.title[:50]}")
+                    print(f"[WARN] Offre sans ID: {offer.title[:50]}")
                     continue
 
                 normalized.append(offer)
             except Exception as e:
-                print(f"⚠️ Erreur normalisation: {e}")
+                print(f"[WARN] Erreur normalisation: {e}")
                 continue
 
-        print(f"✅ {source_config.name}: {len(normalized)} normalisées")
+        print(f"[OK] {source_config.name}: {len(normalized)} normalisees")
         return normalized
 
     except Exception as e:
-        print(f"❌ {source_config.name} failed: {e}")
+        print(f"[ERROR] {source_config.name} failed: {e}")
         traceback.print_exc()
         return []
 
 
 def main():
-    print("🚀 MissionRadar Free — Ingestion Started")
-    print(f"⏰ {datetime.now(timezone.utc).isoformat()}")
+    print("[START] MissionRadar Free  --  Ingestion Started")
+    print(f"[TIME] {datetime.now(timezone.utc).isoformat()}")
 
     # Init DB
     init_database()
@@ -95,15 +95,15 @@ def main():
     ingestion_cfg = get_ingestion_config()
     keywords = get_target_keywords()
 
-    print(f"📋 Sources activées: {len(sources)}")
+    print(f"[LIST] Sources activees: {len(sources)}")
     for s in sources:
         print(f"  - {s.name} ({s.type})")
 
-    # Hashes existants pour dédup
+    # Hashes existants pour dedup
     existing_hashes = get_existing_hashes(ingestion_cfg.dedup_window_days)
-    print(f"🔍 Hashes existants (derniers {ingestion_cfg.dedup_window_days}j): {len(existing_hashes)}")
+    print(f"[SEARCH] Hashes existants (derniers {ingestion_cfg.dedup_window_days}j): {len(existing_hashes)}")
 
-    # Exécution parallèle
+    # Execution parallele
     all_offers = []
     max_workers = min(ingestion_cfg.max_workers, len(sources))
 
@@ -116,11 +116,11 @@ def main():
                 offers = future.result()
                 all_offers.extend(offers)
             except Exception as e:
-                print(f"❌ {name} exception: {e}")
+                print(f"[ERROR] {name} exception: {e}")
 
-    print(f"\n📊 Total brut: {len(all_offers)} offres")
+    print(f"\n[STATS] Total brut: {len(all_offers)} offres")
 
-    # Filtrage pertinence (mots-clés)
+    # Filtrage pertinence (mots-cles)
     relevant_offers = []
     for offer in all_offers:
         if is_relevant(offer, keywords.include, keywords.exclude):
@@ -129,33 +129,33 @@ def main():
             # Debug: pourquoi exclue?
             pass
 
-    print(f"🎯 Pertinentes (mots-clés): {len(relevant_offers)}")
+    print(f"[TARGET] Pertinentes (mots-cles): {len(relevant_offers)}")
 
-    # Déduplication globale
+    # Deduplication globale
     unique_offers = deduplicate_offers(
         relevant_offers,
         existing_hashes,
         ingestion_cfg.dedup_window_days
     )
 
-    print(f"🔄 Uniques après dédup: {len(unique_offers)}")
+    print(f"[CYCLE] Uniques apres dedup: {len(unique_offers)}")
 
     # Stockage
     if unique_offers:
         stored = store_offers(unique_offers)
-        print(f"💾 Stockées: {stored}")
+        print(f"[SAVE] Stockees: {stored}")
     else:
-        print("📭 Aucune nouvelle offre à stocker")
+        print("[EMPTY] Aucune nouvelle offre a stocker")
 
-    # Sauvegarder liste pour étape enrichissement
+    # Sauvegarder liste pour etape enrichissement
     output_path = Path(__file__).parent.parent.parent / "data" / "ingest_latest.json"
     output_path.parent.mkdir(exist_ok=True)
     output_path.write_text(
         json.dumps([o.model_dump() for o in unique_offers], ensure_ascii=False, indent=2)
     )
-    print(f"📄 Liste sauvegardée: {output_path}")
+    print(f"[FILE] Liste sauvegardee: {output_path}")
 
-    print(f"\n✅ Ingestion terminée — {len(unique_offers)} nouvelles offres")
+    print(f"\n[OK] Ingestion terminee  --  {len(unique_offers)} nouvelles offres")
 
 
 if __name__ == "__main__":

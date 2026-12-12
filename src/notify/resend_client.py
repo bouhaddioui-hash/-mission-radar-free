@@ -1,4 +1,4 @@
-# MissionRadar Free — Client Resend (Email API Gratuit 3000/mois)
+# MissionRadar Free  --  Client Resend (Email API Gratuit 3000/mois)
 
 import os
 import resend
@@ -47,28 +47,28 @@ def send_email(
 
 
 def send_immediate_alert(offer: Dict[str, Any], match: Dict[str, Any]) -> bool:
-    """Envoie alerte immédiate pour une offre (score ≥ seuil)"""
+    """Envoie alerte immediate pour une offre (score ≥ seuil)"""
 
     profile = get_profile()
     email_cfg = profile.get("notifications", {}).get("email", {})
     recipient = email_cfg.get("recipient")
 
     if not recipient:
-        print("⚠️ Email destinataire non configuré")
+        print("[WARN] Email destinataire non configure")
         return False
 
     from notify.email_templates import render_single_alert
 
-    subject = f"🎯 [{match.get('match_verdict', '')} {match.get('match_score', 0)}%] {offer.get('title', 'Nouvelle mission')}"
+    subject = f"[TARGET] [{match.get('match_verdict', '')} {match.get('match_score', 0)}%] {offer.get('title', 'Nouvelle mission')}"
     html = render_single_alert(offer, match)
 
     result = send_email(recipient, subject, html)
 
     if result["success"]:
-        print(f"📧 Alerte envoyée: {offer.get('title', '')[:50]}... (ID: {result['id']})")
+        print(f"[EMAIL] Alerte envoyee: {offer.get('title', '')[:50]}... (ID: {result['id']})")
         return True
     else:
-        print(f"❌ Échec envoi alerte: {result['error']}")
+        print(f"[ERROR] Echec envoi alerte: {result['error']}")
         return False
 
 
@@ -80,21 +80,21 @@ def send_daily_digest(offers: List[Dict[str, Any]]) -> bool:
     recipient = email_cfg.get("recipient")
 
     if not recipient:
-        print("⚠️ Email destinataire non configuré")
+        print("[WARN] Email destinataire non configure")
         return False
 
     from notify.email_templates import render_daily_digest
     from datetime import datetime
 
     date_str = datetime.now().strftime("%d/%m/%Y")
-    subject = f"📊 MissionRadar Digest - {date_str} ({len([o for o in offers if o.get('match_score', 0) >= 55])} missions)"
+    subject = f"[STATS] MissionRadar Digest - {date_str} ({len([o for o in offers if o.get('match_score', 0) >= 55])} missions)"
     html = render_daily_digest(offers, date_str)
 
     result = send_email(recipient, subject, html)
 
     if result["success"]:
-        print(f"📧 Digest envoyé (ID: {result['id']})")
+        print(f"[EMAIL] Digest envoye (ID: {result['id']})")
         return True
     else:
-        print(f"❌ Échec envoi digest: {result['error']}")
+        print(f"[ERROR] Echec envoi digest: {result['error']}")
         return False

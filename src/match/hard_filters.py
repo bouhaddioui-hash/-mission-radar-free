@@ -1,5 +1,5 @@
-# MissionRadar Free — Filtres Durs (Élimination)
-# Appliqués AVANT matching pour exclure offres incompatibles
+# MissionRadar Free  --  Filtres Durs (Elimination)
+# Appliques AVANT matching pour exclure offres incompatibles
 
 from typing import Dict, Any, List, Tuple
 from datetime import datetime, timezone, timedelta
@@ -13,7 +13,7 @@ def load_profile() -> Dict[str, Any]:
 
 
 def check_contract_type(offer: Dict[str, Any]) -> Tuple[bool, str]:
-    """Vérifie compatibilité contrat"""
+    """Verifie compatibilite contrat"""
     profile = load_profile()
     accepted = profile.get("preferences", {}).get("contract_types", {}).get("accepted", ["freelance", "portage"])
     excluded = profile.get("preferences", {}).get("contract_types", {}).get("excluded", ["CDI", "CDD", "stage", "alternance"])
@@ -25,20 +25,20 @@ def check_contract_type(offer: Dict[str, Any]) -> Tuple[bool, str]:
         if ex.lower() in offer_contract:
             return False, f"Contrat exclu: {ex}"
 
-    # Accepté
+    # Accepte
     for acc in accepted:
         if acc.lower() in offer_contract:
             return True, ""
 
-    # Inconnu = toléré mais flaggé
+    # Inconnu = tolere mais flagge
     if offer_contract == "unknown":
-        return True, "Contrat non détecté (unknown)"
+        return True, "Contrat non detecte (unknown)"
 
-    return False, f"Contrat non accepté: {offer_contract}"
+    return False, f"Contrat non accepte: {offer_contract}"
 
 
 def check_location(offer: Dict[str, Any]) -> Tuple[bool, str]:
-    """Vérifie compatibilité localisation"""
+    """Verifie compatibilite localisation"""
     profile = load_profile()
     loc_prefs = profile.get("preferences", {}).get("location", {})
 
@@ -51,16 +51,16 @@ def check_location(offer: Dict[str, Any]) -> Tuple[bool, str]:
     if remote_policy == "full_remote" and loc_prefs.get("remote_france", True):
         return True, ""
 
-    # Remote policy acceptée
+    # Remote policy acceptee
     accepted_remote = loc_prefs.get("remote_policy_preference", ["full_remote", "hybrid"])
     if remote_policy in accepted_remote:
         pass  # Continue to check city
     elif remote_policy == "unknown":
-        pass  # Toléré
+        pass  # Tolere
     else:
-        return False, f"Remote policy non acceptée: {remote_policy}"
+        return False, f"Remote policy non acceptee: {remote_policy}"
 
-    # Villes acceptées
+    # Villes acceptees
     accepted_cities = [c.lower() for c in loc_prefs.get("accepted_cities", [])]
     base_city = loc_prefs.get("base_city", "").lower()
     max_commute = loc_prefs.get("max_commute_minutes", 90)
@@ -68,12 +68,12 @@ def check_location(offer: Dict[str, Any]) -> Tuple[bool, str]:
     if city and (city in accepted_cities or city == base_city):
         return True, ""
 
-    # Si pas de ville mais département IDF
+    # Si pas de ville mais departement IDF
     idf_departments = ["75", "77", "78", "91", "92", "93", "94", "95"]
     if department in idf_departments:
         return True, ""
 
-    # Si remote hybride, vérifier max_commute
+    # Si remote hybride, verifier max_commute
     offer_max_commute = offer.get("max_commute_min")
     if remote_policy == "hybrid" and offer_max_commute and offer_max_commute <= max_commute:
         return True, f"Hybride OK: {offer_max_commute}min ≤ {max_commute}min"
@@ -82,13 +82,13 @@ def check_location(offer: Dict[str, Any]) -> Tuple[bool, str]:
 
 
 def check_freshness(offer: Dict[str, Any]) -> Tuple[bool, str]:
-    """Vérifie fraîcheur publication ≤ 72h"""
+    """Verifie fraicheur publication ≤ 72h"""
     profile = load_profile()
     max_hours = profile.get("matching", {}).get("hard_filters", {}).get("require_publication_fresh_hours", 72)
 
     pub_date_str = offer.get("publication_date", "")
     if not pub_date_str:
-        # Pas de date = toléré mais flaggé
+        # Pas de date = tolere mais flagge
         return True, "Date publication inconnue"
 
     try:
@@ -105,7 +105,7 @@ def check_freshness(offer: Dict[str, Any]) -> Tuple[bool, str]:
 
 
 def check_vigilances(offer: Dict[str, Any]) -> Tuple[bool, str]:
-    """Vérifie vigilances métier (exclusion si détectée)"""
+    """Verifie vigilances metier (exclusion si detectee)"""
     profile = load_profile()
     vigilances = profile.get("vigilances", [])
 
@@ -116,13 +116,13 @@ def check_vigilances(offer: Dict[str, Any]) -> Tuple[bool, str]:
 
     for vigilance in vigilances:
         if vigilance.lower() in full_text:
-            return False, f"Vigilance détectée: {vigilance}"
+            return False, f"Vigilance detectee: {vigilance}"
 
     return True, ""
 
 
 def check_tjm(offer: Dict[str, Any]) -> Tuple[bool, str]:
-    """Vérifie TJM compatible (warning seulement, pas exclusion dure)"""
+    """Verifie TJM compatible (warning seulement, pas exclusion dure)"""
     profile = load_profile()
     tjm_min_pref = profile.get("preferences", {}).get("tjm", {}).get("min", 0)
 
@@ -130,9 +130,9 @@ def check_tjm(offer: Dict[str, Any]) -> Tuple[bool, str]:
     tjm_max = offer.get("tjm_max")
 
     if tjm_min is None and tjm_max is None:
-        return True, "TJM non communiqué"
+        return True, "TJM non communique"
 
-    # Si TJM max < min préféré = warning
+    # Si TJM max < min prefere = warning
     check_val = tjm_max or tjm_min
     if check_val and check_val < tjm_min_pref:
         return True, f"TJM bas: {check_val}€ < {tjm_min_pref}€ (warning)"
@@ -141,7 +141,7 @@ def check_tjm(offer: Dict[str, Any]) -> Tuple[bool, str]:
 
 
 def check_formation_jury(offer: Dict[str, Any]) -> Tuple[bool, str]:
-    """Vérifie compatibilité formation/jury"""
+    """Verifie compatibilite formation/jury"""
     profile = load_profile()
     fj_prefs = profile.get("preferences", {}).get("formation_jury", {})
 
@@ -149,16 +149,16 @@ def check_formation_jury(offer: Dict[str, Any]) -> Tuple[bool, str]:
         return True, ""
 
     if not fj_prefs.get("accept", True):
-        return False, "Formation/Jury non acceptée"
+        return False, "Formation/Jury non acceptee"
 
-    # Vérifier TJM formation
+    # Verifier TJM formation
     fj_tjm_min = fj_prefs.get("min_tjm", 0)
     offer_tjm = offer.get("tjm_min") or offer.get("tjm_max") or offer.get("formation_tjm_per_candidate")
 
     if offer_tjm and offer_tjm < fj_tjm_min:
         return True, f"TJM formation bas: {offer_tjm}€ < {fj_tjm_min}€ (warning)"
 
-    # Vérifier sujets
+    # Verifier sujets
     subjects = fj_prefs.get("subjects", [])
     offer_subjects = offer.get("formation_subjects", [])
     if subjects and offer_subjects:
@@ -198,14 +198,14 @@ def apply_hard_filters(offer: Dict[str, Any]) -> Tuple[bool, List[str]]:
 
 
 def get_filter_verdict(offer: Dict[str, Any]) -> str:
-    """Retourne verdict basé sur filtres durs"""
+    """Retourne verdict base sur filtres durs"""
     passed, reasons = apply_hard_filters(offer)
 
     if not passed:
         return "EXCLU"
 
     # Compter warnings
-    warnings = [r for r in reasons if "warning" in r.lower() or "inconnu" in r.lower() or "non communiqué" in r.lower()]
+    warnings = [r for r in reasons if "warning" in r.lower() or "inconnu" in r.lower() or "non communique" in r.lower()]
 
     if len(warnings) >= 2:
         return "FAIBLE"

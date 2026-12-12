@@ -1,6 +1,6 @@
-# MissionRadar Free — Source RSSHub (self-hosted)
+# MissionRadar Free  --  Source RSSHub (self-hosted)
 # Pour sites sans RSS natif : LinkedIn, Glassdoor, entreprises, etc.
-# Nécessite une instance RSSHub déployée (Render free tier, Railway, ou GitHub Actions)
+# Necessite une instance RSSHub deployee (Render free tier, Railway, ou GitHub Actions)
 
 from typing import List, Dict, Any
 from config import get_target_keywords
@@ -11,12 +11,12 @@ from ingest.normalize import JobOffer
 def fetch(params: Dict[str, Any]) -> List[Dict[str, Any]]:
     url = params.get("url")
     if not url:
-        print("⚠️ RSSHub: URL manquante")
+        print("[WARN] RSSHub: URL manquante")
         return []
 
-    # Vérifier que l'URL est accessible (RSSHub déployé)
+    # Verifier que l'URL est accessible (RSSHub deploye)
     if "${RSSHUB_URL}" in url:
-        print("⚠️ RSSHub: Variable RSSHUB_URL non résolue (configurer secret GitHub)")
+        print("[WARN] RSSHub: Variable RSSHUB_URL non resolue (configurer secret GitHub)")
         return []
 
     keywords = get_target_keywords().include

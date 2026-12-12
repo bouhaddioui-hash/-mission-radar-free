@@ -1,4 +1,4 @@
-# MissionRadar Free — Similarité Sémantique (Cosine Similarity)
+# MissionRadar Free  --  Similarite Semantique (Cosine Similarity)
 # Embeddings CV vs Offre via nomic-embed-text (768 dim)
 
 import numpy as np
@@ -11,7 +11,7 @@ def compute_semantic_score(
     offer: Dict[str, Any],
     cv_embedding: Optional[np.ndarray] = None
 ) -> Dict[str, Any]:
-    """Calcule similarité cosinus entre CV et offre"""
+    """Calcule similarite cosinus entre CV et offre"""
 
     # Charger embedding CV si pas fourni
     if cv_embedding is None:
@@ -21,10 +21,10 @@ def compute_semantic_score(
                 "semantic_score": 0.0,
                 "cv_embedding_available": False,
                 "offer_embedding_available": False,
-                "reason": "CV embedding non trouvé"
+                "reason": "CV embedding non trouve"
             }
 
-    # Récupérer embedding offre
+    # Recuperer embedding offre
     offer_id = offer.get("id")
     if not offer_id:
         return {
@@ -40,10 +40,10 @@ def compute_semantic_score(
             "semantic_score": 0.0,
             "cv_embedding_available": True,
             "offer_embedding_available": False,
-            "reason": "Offer embedding non trouvé"
+            "reason": "Offer embedding non trouve"
         }
 
-    # Calculer similarité
+    # Calculer similarite
     score = embed_cosine_sim(cv_embedding, offer_embedding)
 
     return {
@@ -58,7 +58,7 @@ def batch_semantic_scores(
     offers: List[Dict[str, Any]],
     cv_embedding: np.ndarray
 ) -> Dict[str, Dict[str, Any]]:
-    """Calcule scores sémantiques pour une batch d'offres"""
+    """Calcule scores semantiques pour une batch d'offres"""
     results = {}
     for offer in offers:
         offer_id = offer.get("id")

@@ -1,5 +1,5 @@
-# MissionRadar Free — Source Google Alerts via Gmail API
-# Récupère les alertes Google envoyées par email (label Gmail "Veille Missions")
+# MissionRadar Free  --  Source Google Alerts via Gmail API
+# Recupere les alertes Google envoyees par email (label Gmail "Veille Missions")
 # Couvre TOUT ce que Google indexe : LinkedIn, WTTJ, entreprises, sites niche, etc.
 
 import os
@@ -24,11 +24,11 @@ from src.ingest.normalize import (
 
 
 SCOPES = ['https://www.googleapis.com/auth/gmail.readonly']
-LABEL_NAME = "Veille Missions"  # Doit correspondre au label Gmail créé
+LABEL_NAME = "Veille Missions"  # Doit correspondre au label Gmail cree
 
 
 def get_gmail_service():
-    """Crée le service Gmail API avec refresh token"""
+    """Cree le service Gmail API avec refresh token"""
     refresh_token = os.getenv("GMAIL_REFRESH_TOKEN")
     client_id = os.getenv("GMAIL_CLIENT_ID")
     client_secret = os.getenv("GMAIL_CLIENT_SECRET")
@@ -56,12 +56,12 @@ def get_label_id(service, label_name: str) -> Optional[str]:
             if label['name'].lower() == label_name.lower():
                 return label['id']
     except HttpError as e:
-        print(f"❌ Gmail labels error: {e}")
+        print(f"[ERROR] Gmail labels error: {e}")
     return None
 
 
 def fetch_google_alerts(params: Dict[str, Any]) -> List[Dict[str, Any]]:
-    """Point d'entrée principal - récupère les alertes Google depuis Gmail"""
+    """Point d'entree principal - recupere les alertes Google depuis Gmail"""
 
     label = params.get("label", LABEL_NAME)
     since_hours = params.get("since_hours", 24)
@@ -70,15 +70,15 @@ def fetch_google_alerts(params: Dict[str, Any]) -> List[Dict[str, Any]]:
     try:
         service = get_gmail_service()
     except Exception as e:
-        print(f"❌ Gmail auth failed: {e}")
+        print(f"[ERROR] Gmail auth failed: {e}")
         return []
 
     label_id = get_label_id(service, label)
     if not label_id:
-        print(f"⚠️ Label '{label}' non trouvé dans Gmail")
+        print(f"[WARN] Label '{label}' non trouve dans Gmail")
         return []
 
-    # Query: messages du label, des dernières X heures, de Google Alerts
+    # Query: messages du label, des dernieres X heures, de Google Alerts
     query = f'label:{label_id} newer_than:{since_hours}h from:googlealerts-noreply@google.com'
 
     all_offers = []
@@ -94,7 +94,7 @@ def fetch_google_alerts(params: Dict[str, Any]) -> List[Dict[str, Any]]:
                 pageToken=page_token
             ).execute()
         except HttpError as e:
-            print(f"❌ Gmail list error: {e}")
+            print(f"[ERROR] Gmail list error: {e}")
             break
 
         messages = resp.get('messages', [])
@@ -115,14 +115,14 @@ def fetch_google_alerts(params: Dict[str, Any]) -> List[Dict[str, Any]]:
                 fetched += 1
 
             except Exception as e:
-                print(f"⚠️ Erreur parsing message {msg['id']}: {e}")
+                print(f"[WARN] Erreur parsing message {msg['id']}: {e}")
                 continue
 
         page_token = resp.get('nextPageToken')
         if not page_token:
             break
 
-    print(f"📧 Google Alerts: {len(all_offers)} offres extraites depuis {fetched} emails")
+    print(f"[EMAIL] Google Alerts: {len(all_offers)} offres extraites depuis {fetched} emails")
     return all_offers
 
 
@@ -140,7 +140,7 @@ def parse_alert_email(msg: Dict) -> List[Dict[str, Any]]:
     if not html:
         return []
 
-    # Google Alerts structure: chaque résultat dans un conteneur avec lien + snippet
+    # Google Alerts structure: chaque resultat dans un conteneur avec lien + snippet
     offers = extract_google_alert_links(html, subject, date_header, msg['id'])
 
     return offers
@@ -155,7 +155,7 @@ def extract_html_body(payload: Dict) -> str:
                 if data:
                     return base64.urlsafe_b64decode(data).decode('utf-8')
             elif part['mimeType'] == 'multipart/alternative':
-                # Récursif
+                # Recursif
                 nested = extract_html_body(part)
                 if nested:
                     return nested
@@ -167,11 +167,11 @@ def extract_html_body(payload: Dict) -> str:
 
 
 def extract_google_alert_links(html: str, subject: str, date_header: str, msg_id: str) -> List[Dict[str, Any]]:
-    """Extrait les liens des résultats Google Alerts depuis le HTML"""
+    """Extrait les liens des resultats Google Alerts depuis le HTML"""
 
     offers = []
 
-    # Google Alerts HTML structure: chaque résultat a un lien avec classe spécifique
+    # Google Alerts HTML structure: chaque resultat a un lien avec classe specifique
     # Pattern: <a href="https://www.google.com/url?q=REAL_URL&amp;sa=...">TITLE</a>
     # Suivi d'un snippet dans un div/span adjacent
 
@@ -185,7 +185,7 @@ def extract_google_alert_links(html: str, subject: str, date_header: str, msg_id
         redirect_url = match.group(1)
         title = match.group(2).strip()
 
-        # Décoder l'URL réelle depuis le redirect Google
+        # Decoder l'URL reelle depuis le redirect Google
         real_url = decode_google_redirect(redirect_url)
         if not real_url:
             continue
@@ -194,7 +194,7 @@ def extract_google_alert_links(html: str, subject: str, date_header: str, msg_id
         if is_noise_domain(real_url):
             continue
 
-        # Extraire snippet environnant (500 chars avant/après le lien)
+        # Extraire snippet environnant (500 chars avant/apres le lien)
         start = max(0, match.start() - 500)
         end = min(len(html), match.end() + 500)
         context = html[start:end]
@@ -214,7 +214,7 @@ def extract_google_alert_links(html: str, subject: str, date_header: str, msg_id
 
 
 def decode_google_redirect(redirect_url: str) -> Optional[str]:
-    """Décode l'URL réelle depuis un redirect Google Alerts"""
+    """Decode l'URL reelle depuis un redirect Google Alerts"""
     # Format: https://www.google.com/url?q=REAL_URL_ENCODED&amp;sa=...&amp;ust=...
     match = re.search(r'[?&]q=([^&]+)', redirect_url)
     if not match:
@@ -261,17 +261,17 @@ def extract_domain(url: str) -> str:
 
 
 def alerts_to_raw_offers(alerts: List[Dict]) -> List[Dict[str, Any]]:
-    """Convertit alertes Google → format brut pour normalisation"""
+    """Convertit alertes Google -> format brut pour normalisation"""
 
     raw_offers = []
     profile = get_profile()
 
-    # Mots-clés cibles depuis profil
+    # Mots-cles cibles depuis profil
     target_keywords = profile.get("cv", {}).get("skills", [])
     target_keywords_lower = [k.lower() for k in target_keywords]
 
     for alert in alerts:
-        # Vérifier pertinence avant conversion
+        # Verifier pertinence avant conversion
         text = f"{alert.get('title', '')} {alert.get('snippet', '')}".lower()
 
         # Exclusions
@@ -279,14 +279,14 @@ def alerts_to_raw_offers(alerts: List[Dict]) -> List[Dict[str, Any]]:
             if not any(fw in text for fw in FREELANCE_KEYWORDS):
                 continue
 
-        # Au moins un mot-clé cible
+        # Au moins un mot-cle cible
         if not any(kw in text for kw in target_keywords_lower):
             continue
 
         # Hash unique
         offer_id = hashlib.sha256(f"google_alerts|{alert['url']}".encode()).hexdigest()[:16]
 
-        # Détecter source réelle depuis domaine
+        # Detecter source reelle depuis domaine
         source_map = {
             'linkedin.com': 'linkedin',
             'welcometothejungle.com': 'welcometothejungle',
@@ -329,10 +329,10 @@ def alerts_to_raw_offers(alerts: List[Dict]) -> List[Dict[str, Any]]:
             "id": offer_id,
             "url": alert['url'],
             "title": alert['title'],
-            "company": "",  # À enrichir plus tard
+            "company": "",  # A enrichir plus tard
             "company_url": "",
             "description": alert['snippet'],
-            "contract_type": "unknown",  # Détecté en normalisation
+            "contract_type": "unknown",  # Detecte en normalisation
             "location_raw": "",
             "remote_policy": "unknown",
             "publication_date": alert.get('alert_date', ''),
@@ -344,13 +344,13 @@ def alerts_to_raw_offers(alerts: List[Dict]) -> List[Dict[str, Any]]:
 
 
 def fetch(params: Dict[str, Any]) -> List[Dict[str, Any]]:
-    """Point d'entrée pour le runner d'ingestion"""
+    """Point d'entree pour le runner d'ingestion"""
     alerts = fetch_google_alerts(params)
     return alerts_to_raw_offers(alerts)
 
 
 if __name__ == "__main__":
-    # Test local (nécessite credentials dans env)
+    # Test local (necessite credentials dans env)
     import os
     if all(k in os.environ for k in ["GMAIL_REFRESH_TOKEN", "GMAIL_CLIENT_ID", "GMAIL_CLIENT_SECRET"]):
         offers = fetch({"since_hours": 24, "max_messages": 10})
@@ -358,4 +358,4 @@ if __name__ == "__main__":
         for o in offers[:3]:
             print(f"  - {o['title']} ({o['url'][:80]}...)")
     else:
-        print("⚠️ Credentials Gmail non configurés pour test local")
+        print("[WARN] Credentials Gmail non configures pour test local")

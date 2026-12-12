@@ -1,4 +1,4 @@
-# MissionRadar Free — Source Freelance-info.fr RSS
+# MissionRadar Free  --  Source Freelance-info.fr RSS
 
 from typing import List, Dict, Any
 from config import get_target_keywords
@@ -9,7 +9,7 @@ from ingest.normalize import JobOffer
 def fetch(params: Dict[str, Any]) -> List[Dict[str, Any]]:
     urls = params.get("urls", [])
     if not urls:
-        print("⚠️ Freelance-info: pas d'URLs configurées")
+        print("[WARN] Freelance-info: pas d'URLs configurees")
         return []
 
     keywords = get_target_keywords().include

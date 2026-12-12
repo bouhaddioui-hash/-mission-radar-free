@@ -1,5 +1,5 @@
-# MissionRadar Free — Source Indeed Publisher API
-# Gratuit : 25 000 requêtes/mois
+# MissionRadar Free  --  Source Indeed Publisher API
+# Gratuit : 25 000 requetes/mois
 # Doc: https://ads.indeed.com/jobroll/xmlfeed
 
 import httpx
@@ -19,30 +19,30 @@ TARGET_KEYWORDS = [
     "oracle", "pl/sql", "plsql", "informatica", "powercenter", "idmc", "iics",
     "business analyst", "amoa", "product owner", "data product", "data analyst",
     "data engineer", "data governance", "data quality", "chef de projet data",
-    "décisionnel", "decisionnel", "reporting", "bi", "power bi", "talend",
+    "decisionnel", "decisionnel", "reporting", "bi", "power bi", "talend",
     "etl", "elt", "sql", "postgresql", "mysql", "dba", "administration",
-    "tuning", "modélisation", "merise", "uml", "recueil", "pilotage",
-    "agile", "scrum", "data management", "gouvernance", "qualité"
+    "tuning", "modelisation", "merise", "uml", "recueil", "pilotage",
+    "agile", "scrum", "data management", "gouvernance", "qualite"
 ]
 
 
 def fetch(params: Dict[str, Any]) -> List[Dict[str, Any]]:
-    """Récupère les offres via Indeed Publisher API"""
+    """Recupere les offres via Indeed Publisher API"""
 
     publisher_id = params.get("publisher_id")
     if not publisher_id:
-        print("⚠️ Indeed: INDEED_PUBLISHER_ID manquant")
+        print("[WARN] Indeed: INDEED_PUBLISHER_ID manquant")
         return []
 
     limit = params.get("limit", 100)
     country = params.get("country", "fr")
     radius = params.get("radius", 50)
 
-    # Construire requête depuis profil
+    # Construire requete depuis profil
     profile = get_profile()
     cv_skills = profile.get("cv", {}).get("skills", [])
 
-    # Mots-clés prioritaires pour Indeed (requête courte)
+    # Mots-cles prioritaires pour Indeed (requete courte)
     priority_keywords = [
         "oracle", "pl/sql", "informatica", "business analyst",
         "data analyst", "data engineer", "amoa", "product owner"
@@ -51,7 +51,7 @@ def fetch(params: Dict[str, Any]) -> List[Dict[str, Any]]:
     query = " OR ".join([f'"{kw}"' for kw in priority_keywords[:5]])  # Max 5 pour URL
     query += " freelance"
 
-    # Paramètres API
+    # Parametres API
     api_params = {
         "publisher": publisher_id,
         "q": query,
@@ -59,11 +59,11 @@ def fetch(params: Dict[str, Any]) -> List[Dict[str, Any]]:
         "co": country,
         "radius": radius,
         "jt": "contract",  # contract = freelance/contract
-        "limit": min(limit, 25),  # Max 25 par requête Indeed
+        "limit": min(limit, 25),  # Max 25 par requete Indeed
         "sort": "date",
         "format": "xml",
         "v": "2",
-        "userip": "1.2.3.4",  # Requis mais peut être fictif pour server-to-server
+        "userip": "1.2.3.4",  # Requis mais peut etre fictif pour server-to-server
         "useragent": "MissionRadarFree/1.0"
     }
 
@@ -85,7 +85,7 @@ def fetch(params: Dict[str, Any]) -> List[Dict[str, Any]]:
             if job:
                 all_offers.append(job)
         except Exception as e:
-            print(f"⚠️ Parse error: {e}")
+            print(f"[WARN] Parse error: {e}")
             continue
 
     # Filtrer pertinence (Indeed renvoie large)
@@ -95,7 +95,7 @@ def fetch(params: Dict[str, Any]) -> List[Dict[str, Any]]:
 
 
 def parse_indeed_job(elem) -> Dict[str, Any]:
-    """Parse un élément XML Indeed"""
+    """Parse un element XML Indeed"""
 
     def get_text(tag: str) -> str:
         child = elem.find(tag)
@@ -110,7 +110,7 @@ def parse_indeed_job(elem) -> Dict[str, Any]:
     jobtype = get_text("jobtype")
     salary = get_text("salary")
 
-    # URL nettoyée (Indeed ajoute des params de tracking)
+    # URL nettoyee (Indeed ajoute des params de tracking)
     from ingest.dedup import normalize_url
     clean_url = normalize_url(url)
 
@@ -153,7 +153,7 @@ def parse_salary(salary: str) -> tuple:
     if not salary:
         return (None, None, "")
 
-    # Patterns: "500-600 € par jour", "500 €/jour", "500 à 600 € par jour"
+    # Patterns: "500-600 € par jour", "500 €/jour", "500 a 600 € par jour"
     numbers = re.findall(r'(\d[\d\s]*)', salary.replace(' ', ''))
     if len(numbers) >= 2:
         try:
@@ -182,7 +182,7 @@ def detect_contract(jobtype: str, description: str) -> str:
 def extract_city(location: str) -> str:
     """Extrait ville depuis location Indeed (ex: 'Paris (75)')"""
     import re
-    # Format typique: "Paris (75)" ou "Paris, Île-de-France"
+    # Format typique: "Paris (75)" ou "Paris, Ile-de-France"
     match = re.search(r'^([^,(]+)', location)
     if match:
         return match.group(1).strip()
@@ -191,9 +191,9 @@ def extract_city(location: str) -> str:
 
 def detect_remote_policy_from_text(text: str) -> str:
     text_lower = text.lower()
-    remote_kws = ["full remote", "100% remote", "télétravail intégral", "remote france"]
-    hybrid_kws = ["hybride", "hybrid", "télétravail partiel", "partial remote"]
-    onsite_kws = ["présentiel", "sur site", "on site"]
+    remote_kws = ["full remote", "100% remote", "teletravail integral", "remote france"]
+    hybrid_kws = ["hybride", "hybrid", "teletravail partiel", "partial remote"]
+    onsite_kws = ["presentiel", "sur site", "on site"]
 
     for kw in remote_kws:
         if kw in text_lower:
@@ -218,7 +218,7 @@ def parse_indeed_date(date_str: str) -> str:
 
 
 def filter_relevant(jobs: List[Dict]) -> List[Dict]:
-    """Filtre local par mots-clés"""
+    """Filtre local par mots-cles"""
     relevant = []
     for job in jobs:
         text = f"{job.get('title', '')} {job.get('description', '')}".lower()

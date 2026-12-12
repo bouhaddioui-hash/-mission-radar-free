@@ -1,4 +1,4 @@
-# MissionRadar Free — Extraction Date Publication + Durée/Démarrage via Ollama
+# MissionRadar Free  --  Extraction Date Publication + Duree/Demarrage via Ollama
 
 import json
 from typing import List, Dict, Any
@@ -7,7 +7,7 @@ from enrich.prompts import DATE_EXTRACTION_PROMPT, DURATION_START_PROMPT
 
 
 def extract_publication_date(title: str, description: str, raw_date: str) -> Dict[str, Any]:
-    """Extrait date de publication normalisée ISO 8601"""
+    """Extrait date de publication normalisee ISO 8601"""
 
     client = get_ollama_client()
 
@@ -43,7 +43,7 @@ def extract_publication_date(title: str, description: str, raw_date: str) -> Dic
         }
 
     except Exception as e:
-        print(f"⚠️ Date extraction failed: {e}")
+        print(f"[WARN] Date extraction failed: {e}")
         return fallback_date_extract(raw_date)
 
 
@@ -61,7 +61,7 @@ def fallback_date_extract(raw_date: str) -> Dict[str, Any]:
 
 
 def extract_duration_start(title: str, description: str) -> Dict[str, Any]:
-    """Extrait durée mission et date de démarrage"""
+    """Extrait duree mission et date de demarrage"""
 
     client = get_ollama_client()
 
@@ -95,22 +95,22 @@ def extract_duration_start(title: str, description: str) -> Dict[str, Any]:
         }
 
     except Exception as e:
-        print(f"⚠️ Duration/start extraction failed: {e}")
+        print(f"[WARN] Duration/start extraction failed: {e}")
         return {"duration": "", "start_date": ""}
 
 
 def extract_seniority(title: str, description: str) -> str:
-    """Détecte niveau seniority depuis texte"""
+    """Detecte niveau seniority depuis texte"""
     full_text = f"{title} {description}".lower()
 
     if any(kw in full_text for kw in ["expert", "lead", "architecte", "principal", "15 ans", "20 ans"]):
         return "expert"
-    elif any(kw in full_text for kw in ["senior", "confirmé", "confirmée", "10 ans", "12 ans", "8 ans"]):
+    elif any(kw in full_text for kw in ["senior", "confirme", "confirmee", "10 ans", "12 ans", "8 ans"]):
         return "senior"
-    elif any(kw in full_text for kw in ["junior", "débutant", "2 ans", "3 ans", "1 an"]):
+    elif any(kw in full_text for kw in ["junior", "debutant", "2 ans", "3 ans", "1 an"]):
         return "junior"
-    elif any(kw in full_text for kw in ["confirmé", "3 ans", "4 ans", "5 ans", "6 ans", "7 ans"]):
-        return "confirmé"
+    elif any(kw in full_text for kw in ["confirme", "3 ans", "4 ans", "5 ans", "6 ans", "7 ans"]):
+        return "confirme"
 
     return "unknown"
 
@@ -125,7 +125,7 @@ def enrich_offers_dates(offers: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         date_data = extract_publication_date(title, desc, raw_date)
         offer.update(date_data)
 
-        # Durée/Démarrage
+        # Duree/Demarrage
         dur_data = extract_duration_start(title, desc)
         offer.update(dur_data)
 

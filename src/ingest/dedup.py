@@ -1,5 +1,5 @@
-# MissionRadar Free — Déduplication
-# Hash source+URL pour dédup global + fenêtre temporelle
+# MissionRadar Free  --  Deduplication
+# Hash source+URL pour dedup global + fenetre temporelle
 
 import hashlib
 import json
@@ -16,19 +16,19 @@ DB_PATH.parent.mkdir(exist_ok=True)
 
 
 def compute_offer_hash(source: str, url: str) -> str:
-    """Hash unique pour une offre (source + URL normalisée)"""
+    """Hash unique pour une offre (source + URL normalisee)"""
     # Normaliser URL (retirer params tracking, fragments, trailing slash)
     normalized_url = normalize_url(url)
     return hashlib.sha256(f"{source}|{normalized_url}".encode()).hexdigest()[:16]
 
 
 def normalize_url(url: str) -> str:
-    """Normalise URL pour dédup robuste"""
+    """Normalise URL pour dedup robuste"""
     if not url:
         return ""
     # Retirer fragment
     url = url.split('#')[0]
-    # Retirer paramètres de tracking courants
+    # Retirer parametres de tracking courants
     tracking_params = [
         'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content',
         'ref', 'source', 'campaign', 'medium', 'tracking', 'trk',
@@ -45,7 +45,7 @@ def normalize_url(url: str) -> str:
 
 
 def get_existing_hashes(window_days: int = 30) -> Set[str]:
-    """Récupère les hashes existants en base (fenêtre glissante)"""
+    """Recupere les hashes existants en base (fenetre glissante)"""
     if not DB_PATH.exists():
         return set()
 
@@ -68,7 +68,7 @@ def deduplicate_offers(
     existing_hashes: Optional[Set[str]] = None,
     window_days: int = 30
 ) -> List[JobOffer]:
-    """Déduplique une liste d'offres contre l'existant + intra-lot"""
+    """Deduplique une liste d'offres contre l'existant + intra-lot"""
 
     if existing_hashes is None:
         existing_hashes = get_existing_hashes(window_days)
@@ -77,14 +77,14 @@ def deduplicate_offers(
     unique_offers = []
 
     for offer in offers:
-        # Calculer hash si pas déjà fait
+        # Calculer hash si pas deja fait
         offer_hash = offer.id or compute_offer_hash(offer.source, offer.url)
 
-        # Dédup intra-lot
+        # Dedup intra-lot
         if offer_hash in seen_in_batch:
             continue
 
-        # Dédup contre base
+        # Dedup contre base
         if offer_hash in existing_hashes:
             continue
 
@@ -99,7 +99,7 @@ def deduplicate_by_company_title(
     offers: List[JobOffer],
     similarity_threshold: float = 0.9
 ) -> List[JobOffer]:
-    """Déduplication fuzzy par entreprise+titre (optionnel, plus coûteux)"""
+    """Deduplication fuzzy par entreprise+titre (optionnel, plus couteux)"""
     # Pour v1, on garde seulement le hash exact
     # Version fuzzy possible plus tard avec rapidfuzz
     return offers

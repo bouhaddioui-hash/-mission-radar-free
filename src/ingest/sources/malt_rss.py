@@ -1,4 +1,4 @@
-# MissionRadar Free — Source Malt RSS
+# MissionRadar Free  --  Source Malt RSS
 # Utilise le parser RSS de base
 
 from typing import List, Dict, Any
@@ -8,10 +8,10 @@ from ingest.normalize import JobOffer
 
 
 def fetch(params: Dict[str, Any]) -> List[Dict[str, Any]]:
-    """Point d'entrée pour le runner d'ingestion"""
+    """Point d'entree pour le runner d'ingestion"""
     urls = params.get("urls", [])
     if not urls:
-        print("⚠️ Malt: pas d'URLs configurées")
+        print("[WARN] Malt: pas d'URLs configurees")
         return []
 
     keywords = get_target_keywords().include

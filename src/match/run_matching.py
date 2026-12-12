@@ -1,5 +1,5 @@
-# MissionRadar Free — Runner Matching & Alerting
-# Charge offres enrichies → Hard filters → Skills + Semantic + LLM Judge → Alertes
+# MissionRadar Free  --  Runner Matching & Alerting
+# Charge offres enrichies -> Hard filters -> Skills + Semantic + LLM Judge -> Alertes
 
 #!/usr/bin/env python3
 
@@ -33,7 +33,7 @@ def main():
 
     init_database()
 
-    # Charger offres enrichies non matchées
+    # Charger offres enrichies non matchees
     input_path = Path(__file__).parent.parent.parent / "data" / "enrich_latest.json"
     offers = load_offers_from_file(input_path)
 
@@ -43,10 +43,10 @@ def main():
         from ingest.normalize import JobOffer
         db_offers = get_unmatched_offers(limit=500)
         offers = [o.model_dump() for o in db_offers]
-        print(f"📥 Fallback DB: {len(offers)} offres")
+        print(f"[FILE] Fallback DB: {len(offers)} offres")
 
     if not offers:
-        print("📭 Aucune offre à matcher")
+        print("[EMPTY] Aucune offre a matcher")
         return
 
     print(f"[INFO] Matching de {len(offers)} offres...")
@@ -54,7 +54,7 @@ def main():
     # Calcul scores
     scored_offers = compute_batch_scores(offers)
 
-    # Séparer par verdict
+    # Separer par verdict
     immediate_alerts = []
     digest_offers = []
 
@@ -73,10 +73,10 @@ def main():
             digest_offers.append(offer)
 
     print(f"[RESULTS]")
-    print(f"  - Alertes immédiates (≥{min_immediate}): {len(immediate_alerts)}")
+    print(f"  - Alertes immediates (≥{min_immediate}): {len(immediate_alerts)}")
     print(f"  - Pour digest (≥{min_digest}): {len(digest_offers)}")
 
-    # Envoyer alertes immédiates
+    # Envoyer alertes immediates
     email_sent = 0
     slack_sent = 0
 
@@ -91,24 +91,24 @@ def main():
         if send_slack_alert(offer, match_data):
             slack_sent += 1
 
-    print(f"[EMAIL] Emails envoyés: {email_sent}")
-    print(f"[SLACK] Slack envoyés: {slack_sent}")
+    print(f"[EMAIL] Emails envoyes: {email_sent}")
+    print(f"[SLACK] Slack envoyes: {slack_sent}")
 
-    # Stocker résultats en base
+    # Stocker resultats en base
     from ingest.normalize import JobOffer
     job_offers = [JobOffer(**o) for o in scored_offers]
     stored = store_offers(job_offers)
-    print(f"[DB] {stored} offres mises à jour en base")
+    print(f"[DB] {stored} offres mises a jour en base")
 
     # Sauvegarder pour digest
     output_path = Path(__file__).parent.parent.parent / "data" / "match_latest.json"
     save_offers_to_file(scored_offers, output_path)
 
-    # Sauvegarder liste digest séparément
+    # Sauvegarder liste digest separement
     digest_path = Path(__file__).parent.parent.parent / "data" / "digest_latest.json"
     save_offers_to_file(digest_offers, digest_path)
 
-    print("\n[OK] Matching terminé")
+    print("\n[OK] Matching termine")
 
 
 if __name__ == "__main__":

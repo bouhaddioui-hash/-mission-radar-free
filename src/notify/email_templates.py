@@ -1,5 +1,5 @@
-# MissionRadar Free — Templates Email HTML Responsive
-# Alertes immédiates + Digest quotidien
+# MissionRadar Free  --  Templates Email HTML Responsive
+# Alertes immediates + Digest quotidien
 
 from typing import Dict, Any, List
 from datetime import datetime
@@ -15,29 +15,29 @@ VERDICT_COLORS = {
 }
 
 TJM_FIT_COLORS = {
-    "OK": {"bg": "#d1fae5", "text": "#065f46", "label": "✅ Dans ta fourchette"},
-    "LOW": {"bg": "#fee2e2", "text": "#991b1b", "label": "⚠️ En dessous de ton minimum"},
-    "HIGH": {"bg": "#dbeafe", "text": "#1e40af", "label": "💰 Au-dessus de ton cible"},
-    "UNKNOWN": {"bg": "#f3f4f6", "text": "#374151", "label": "❓ Non communiqué"},
+    "OK": {"bg": "#d1fae5", "text": "#065f46", "label": "[OK] Dans ta fourchette"},
+    "LOW": {"bg": "#fee2e2", "text": "#991b1b", "label": "[WARN] En dessous de ton minimum"},
+    "HIGH": {"bg": "#dbeafe", "text": "#1e40af", "label": "[MONEY] Au-dessus de ton cible"},
+    "UNKNOWN": {"bg": "#f3f4f6", "text": "#374151", "label": "[UNKNOWN] Non communique"},
 }
 
 LOCATION_FIT_COLORS = {
-    "OK": {"bg": "#d1fae5", "text": "#065f46", "label": "✅ Compatible"},
-    "LONG_COMMUTE": {"bg": "#fef3c7", "text": "#92400e", "label": "⚠️ Trajet long"},
+    "OK": {"bg": "#d1fae5", "text": "#065f46", "label": "[OK] Compatible"},
+    "LONG_COMMUTE": {"bg": "#fef3c7", "text": "#92400e", "label": "[WARN] Trajet long"},
     "REMOTE_ONLY": {"bg": "#dbeafe", "text": "#1e40af", "label": "🏠 Remote seulement"},
-    "UNKNOWN": {"bg": "#f3f4f6", "text": "#374151", "label": "❓ Non précisé"},
+    "UNKNOWN": {"bg": "#f3f4f6", "text": "#374151", "label": "[UNKNOWN] Non precise"},
 }
 
 RECOMMENDATION_LABELS = {
-    "CANDIDATER_MAINTENANT": "🚀 CANDIDATER MAINTENANT",
+    "CANDIDATER_MAINTENANT": "[START] CANDIDATER MAINTENANT",
     "CANDIDATER_RAPIDEMENT": "⚡ CANDIDATER RAPIDEMENT",
     "SURVEILLER": "👀 SURVEILLER",
-    "IGNORER": "❌ IGNORER",
+    "IGNORER": "[ERROR] IGNORER",
 }
 
 
 def render_single_alert(offer: Dict[str, Any], match: Dict[str, Any]) -> str:
-    """Template email pour alerte immédiate (score ≥ 70)"""
+    """Template email pour alerte immediate (score ≥ 70)"""
 
     verdict = match.get("match_verdict", "EXCLU")
     score = match.get("match_score", 0)
@@ -48,13 +48,13 @@ def render_single_alert(offer: Dict[str, Any], match: Dict[str, Any]) -> str:
     loc_colors = LOCATION_FIT_COLORS.get(loc_fit, LOCATION_FIT_COLORS["UNKNOWN"])
     recommendation = RECOMMENDATION_LABELS.get(match.get("match_recommendation", "IGNORER"), "IGNORER")
 
-    # Compétences
+    # Competences
     strengths = match.get("match_strengths", [])[:8]
     gaps = match.get("match_gaps", [])[:5]
 
     skills_html = ""
     if strengths:
-        skills_html += '<div style="margin-bottom:12px;"><strong style="color:#374151;font-size:12px;text-transform:uppercase;">✅ Compétences matchées</strong><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">'
+        skills_html += '<div style="margin-bottom:12px;"><strong style="color:#374151;font-size:12px;text-transform:uppercase;">[OK] Competences matchees</strong><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">'
         skills_html += ''.join([
             f'<span style="background:{colors["badge_bg"]};color:{colors["badge_text"]};padding:4px 10px;border-radius:20px;font-size:12px;">{s}</span>'
             for s in strengths
@@ -62,7 +62,7 @@ def render_single_alert(offer: Dict[str, Any], match: Dict[str, Any]) -> str:
         skills_html += '</div></div>'
 
     if gaps:
-        skills_html += '<div><strong style="color:#374151;font-size:12px;text-transform:uppercase;">⚠️ Compétences manquantes</strong><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">'
+        skills_html += '<div><strong style="color:#374151;font-size:12px;text-transform:uppercase;">[WARN] Competences manquantes</strong><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">'
         skills_html += ''.join([
             f'<span style="background:#fef3c7;color:#92400e;padding:4px 10px;border-radius:20px;font-size:12px;">{g}</span>'
             for g in gaps
@@ -72,7 +72,7 @@ def render_single_alert(offer: Dict[str, Any], match: Dict[str, Any]) -> str:
     # TJM display
     tjm_min = offer.get("tjm_min")
     tjm_max = offer.get("tjm_max")
-    tjm_display = "Non communiqué"
+    tjm_display = "Non communique"
     if tjm_min and tjm_max:
         tjm_display = f"{tjm_min} - {tjm_max} €/jour"
     elif tjm_min:
@@ -95,13 +95,13 @@ def render_single_alert(offer: Dict[str, Any], match: Dict[str, Any]) -> str:
       <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;">
         <div>
           <span style="background:{colors['border']};color:white;padding:6px 14px;border-radius:20px;font-size:11px;font-weight:600;letter-spacing:0.5px;">
-            {verdict} — {score}%
+            {verdict}  --  {score}%
           </span>
         </div>
         <span style="color:#9ca3af;font-size:11px;">MissionRadar Free</span>
       </div>
       <h1 style="margin:0 0 8px;font-size:22px;color:#111827;line-height:1.3;font-weight:600;">{offer.get('title', 'Sans titre')}</h1>
-      <p style="margin:0;color:#6b7280;font-size:14px;">{offer.get('company', 'Entreprise non communiquée')}</p>
+      <p style="margin:0;color:#6b7280;font-size:14px;">{offer.get('company', 'Entreprise non communiquee')}</p>
     </div>
 
     <!-- Meta Grid -->
@@ -109,24 +109,24 @@ def render_single_alert(offer: Dict[str, Any], match: Dict[str, Any]) -> str:
       <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;">
         <div style="padding:12px;background:#f9fafb;border-radius:8px;">
           <div style="color:#6b7280;font-size:10px;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">📍 Localisation</div>
-          <div style="color:#111827;font-size:13px;font-weight:500;">{offer.get('location_raw', 'Non précisée')}</div>
+          <div style="color:#111827;font-size:13px;font-weight:500;">{offer.get('location_raw', 'Non precisee')}</div>
         </div>
         <div style="padding:12px;background:#f9fafb;border-radius:8px;">
-          <div style="color:#6b7280;font-size:10px;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">🏠 Télétravail</div>
+          <div style="color:#6b7280;font-size:10px;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">🏠 Teletravail</div>
           <div style="color:#111827;font-size:13px;font-weight:500;">{offer.get('remote_policy', 'Inconnu').replace('_', ' ').title()}</div>
         </div>
         <div style="padding:12px;background:#f9fafb;border-radius:8px;">
-          <div style="color:#6b7280;font-size:10px;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">💰 TJM</div>
+          <div style="color:#6b7280;font-size:10px;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">[MONEY] TJM</div>
           <div style="color:#111827;font-size:13px;font-weight:500;">{tjm_display}</div>
         </div>
         <div style="padding:12px;background:#f9fafb;border-radius:8px;">
-          <div style="color:#6b7280;font-size:10px;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">📋 Contrat</div>
+          <div style="color:#6b7280;font-size:10px;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">[LIST] Contrat</div>
           <div style="color:#111827;font-size:13px;font-weight:500;">{offer.get('contract_type', 'Inconnu').title()}</div>
         </div>
         <div style="padding:12px;background:#f9fafb;border-radius:8px;grid-column:span 2;">
-          <div style="color:#6b7280;font-size:10px;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">📅 Publiée / Durée / Démarrage</div>
+          <div style="color:#6b7280;font-size:10px;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">📅 Publiee / Duree / Demarrage</div>
           <div style="color:#111827;font-size:13px;font-weight:500;">
-            {format_date(offer.get('publication_date', ''))} • {offer.get('duration', 'Non précisée')} • {offer.get('start_date', 'Non précisée')}
+            {format_date(offer.get('publication_date', ''))} • {offer.get('duration', 'Non precisee')} • {offer.get('start_date', 'Non precisee')}
           </div>
         </div>
       </div>
@@ -144,7 +144,7 @@ def render_single_alert(offer: Dict[str, Any], match: Dict[str, Any]) -> str:
       <span style="background:{loc_colors['bg']};color:{loc_colors['text']};padding:4px 12px;border-radius:20px;font-size:11px;font-weight:500;">{loc_colors['label']}</span>
     </div>
 
-    <!-- Compétences -->
+    <!-- Competences -->
     <div style="padding:20px;border-bottom:1px solid #e5e7eb;">
       {skills_html}
     </div>
@@ -167,7 +167,7 @@ def render_single_alert(offer: Dict[str, Any], match: Dict[str, Any]) -> str:
         🔗 POSTULER SUR LE SITE
       </a>
       <a href="https://github.com/your-repo/mission-radar-free" style="flex:1;min-width:160px;max-width:280px;background:#374151;color:white;text-decoration:none;padding:16px 24px;border-radius:8px;font-weight:600;text-align:center;display:block;">
-        📄 VOIR DÉTAILS TECHNIQUES
+        [FILE] VOIR DETAILS TECHNIQUES
       </a>
     </div>
 
@@ -177,9 +177,9 @@ def render_single_alert(offer: Dict[str, Any], match: Dict[str, Any]) -> str:
         MissionRadar Free • GitHub Actions + Ollama + Groq
       </p>
       <p style="margin:0;color:#9ca3af;font-size:11px;">
-        Reçu le {datetime.now().strftime('%d/%m/%Y à %H:%M')} •
+        Recu le {datetime.now().strftime('%d/%m/%Y a %H:%M')} •
         <a href="https://github.com/your-repo/mission-radar-free" style="color:#6b7280;">Open Source</a> •
-        <a href="#" style="color:#6b7280;">Se désabonner</a>
+        <a href="#" style="color:#6b7280;">Se desabonner</a>
       </p>
     </div>
 
@@ -243,7 +243,7 @@ def render_daily_digest(offers: List[Dict[str, Any]], date_str: str) -> str:
   <div style="max-width:800px;margin:0 auto;background:white;border-radius:12px;overflow:hidden;box-shadow:0 4px 6px -1px rgba(0,0,0,0.1);">
 
     <div style="background:linear-gradient(135deg,#1e3a8a,#3b82f6);padding:32px 24px;text-align:center;">
-      <h1 style="margin:0;color:white;font-size:28px;font-weight:700;">📊 MissionRadar Daily Digest</h1>
+      <h1 style="margin:0;color:white;font-size:28px;font-weight:700;">[STATS] MissionRadar Daily Digest</h1>
       <p style="margin:12px 0 0;color:#dbeafe;font-size:16px;">{date_str} • {len(matched)} missions pertinentes</p>
     </div>
 

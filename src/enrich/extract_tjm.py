@@ -1,4 +1,4 @@
-# MissionRadar Free — Extraction TJM via Ollama
+# MissionRadar Free  --  Extraction TJM via Ollama
 
 import json
 from typing import List, Dict, Any, Tuple
@@ -43,7 +43,7 @@ def extract_tjm(title: str, description: str) -> Dict[str, Any]:
         }
 
     except Exception as e:
-        print(f"⚠️ TJM extraction failed: {e}")
+        print(f"[WARN] TJM extraction failed: {e}")
         return fallback_tjm_extract(title, description)
 
 
@@ -52,13 +52,13 @@ def fallback_tjm_extract(title: str, description: str) -> Dict[str, Any]:
     import re
     full_text = f"{title} {description}"
 
-    # Patterns: 500-600€, 500€/jour, 500 € par jour, 500 à 600 euros
+    # Patterns: 500-600€, 500€/jour, 500 € par jour, 500 a 600 euros
     patterns = [
-        r'(\d{3,4})\s*[-à]\s*(\d{3,4})\s*€',           # 500-600€
+        r'(\d{3,4})\s*[-a]\s*(\d{3,4})\s*€',           # 500-600€
         r'(\d{3,4})\s*€\s*/\s*jour',                    # 500€/jour
         r'(\d{3,4})\s*€\s*par\s*jour',                  # 500€ par jour
         r'(\d{3,4})\s*euros?\s*/\s*jour',               # 500 euros/jour
-        r'TJM\s*[=:]\s*(\d{3,4})\s*[-à]\s*(\d{3,4})',   # TJM: 500-600
+        r'TJM\s*[=:]\s*(\d{3,4})\s*[-a]\s*(\d{3,4})',   # TJM: 500-600
         r'taux\s*journalier\s*[=:]\s*(\d{3,4})',        # taux journalier: 500
     ]
 

@@ -1,4 +1,4 @@
-# MissionRadar Free — Source Collective.work
+# MissionRadar Free  --  Source Collective.work
 # API publique : https://api.collective.work/v1/jobs
 
 import httpx
@@ -16,18 +16,18 @@ TARGET_KEYWORDS = [
     "oracle", "pl/sql", "plsql", "informatica", "powercenter", "idmc", "iics",
     "business analyst", "amoa", "product owner", "data product", "data analyst",
     "data engineer", "data governance", "data quality", "chef de projet data",
-    "décisionnel", "decisionnel", "reporting", "bi", "power bi", "talend",
+    "decisionnel", "decisionnel", "reporting", "bi", "power bi", "talend",
     "etl", "elt", "sql", "postgresql", "mysql", "dba", "administration",
-    "tuning", "modélisation", "merise", "uml", "recueil", "pilotage",
-    "agile", "scrum", "data management", "gouvernance", "qualité",
-    "formateur", "enseignant", "vacataire", "intervenant", "pédagogique",
+    "tuning", "modelisation", "merise", "uml", "recueil", "pilotage",
+    "agile", "scrum", "data management", "gouvernance", "qualite",
+    "formateur", "enseignant", "vacataire", "intervenant", "pedagogique",
     "jury", "titre professionnel", "rncp", "certification", "soutenance",
-    "examen", "évaluateur", "correcteur", "membre de jury", "président de jury"
+    "examen", "evaluateur", "correcteur", "membre de jury", "president de jury"
 ]
 
 
 def fetch(params: Dict[str, Any]) -> List[Dict[str, Any]]:
-    """Récupère les missions depuis Collective.work API"""
+    """Recupere les missions depuis Collective.work API"""
 
     limit = params.get("limit", 200)
     contract_types = params.get("contract_types", ["freelance"])
@@ -37,7 +37,7 @@ def fetch(params: Dict[str, Any]) -> List[Dict[str, Any]]:
     page = 1
     per_page = min(50, limit)
 
-    # Headers anti-bot plus réalistes pour Collective (Cloudflare)
+    # Headers anti-bot plus realistes pour Collective (Cloudflare)
     headers = {
         "Accept": "application/json, text/plain, */*",
         "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.8",
@@ -58,7 +58,7 @@ def fetch(params: Dict[str, Any]) -> List[Dict[str, Any]]:
                 "per_page": per_page,
             }
 
-            # Ajouter filtres si supportés par l'API
+            # Ajouter filtres si supportes par l'API
             if contract_types:
                 for ct in contract_types:
                     request_params.setdefault("contract_types[]", []).append(ct)
@@ -69,7 +69,7 @@ def fetch(params: Dict[str, Any]) -> List[Dict[str, Any]]:
             try:
                 resp = client.get(BASE_URL, params=request_params)
                 if resp.status_code == 403:
-                    print(f"[WARN] Collective 403 - tentative avec délai...")
+                    print(f"[WARN] Collective 403 - tentative avec delai...")
                     import time
                     time.sleep(2)
                     # Retry once with extra headers
@@ -92,7 +92,7 @@ def fetch(params: Dict[str, Any]) -> List[Dict[str, Any]]:
                 break
             page += 1
 
-    # Filtrer pertinence localement (API ne filtre pas par mots-clés métier)
+    # Filtrer pertinence localement (API ne filtre pas par mots-cles metier)
     filtered = filter_relevant(all_offers)
 
     # Convertir au format brut attendu
@@ -104,7 +104,7 @@ def fetch(params: Dict[str, Any]) -> List[Dict[str, Any]]:
 
 
 def filter_relevant(jobs: List[Dict]) -> List[Dict]:
-    """Filtre local par mots-clés métier + freelance explicite"""
+    """Filtre local par mots-cles metier + freelance explicite"""
     relevant = []
     for job in jobs:
         text = f"{job.get('title', '')} {job.get('description', '')}".lower()
@@ -116,7 +116,7 @@ def filter_relevant(jobs: List[Dict]) -> List[Dict]:
         if not has_freelance or has_excluded:
             continue
 
-        # Mots-clés métier
+        # Mots-cles metier
         if not any(kw in text for kw in TARGET_KEYWORDS):
             continue
 
@@ -126,7 +126,7 @@ def filter_relevant(jobs: List[Dict]) -> List[Dict]:
 
 
 def collective_to_raw(job: Dict) -> Dict[str, Any]:
-    """Convertit format Collective → dict brut pour normalisation"""
+    """Convertit format Collective -> dict brut pour normalisation"""
 
     # Localisation
     location = job.get("location", {})

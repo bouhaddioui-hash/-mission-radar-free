@@ -1,4 +1,4 @@
-# MissionRadar Free — Embeddings via Ollama (nomic-embed-text)
+# MissionRadar Free  --  Embeddings via Ollama (nomic-embed-text)
 
 import numpy as np
 from typing import List, Dict, Any, Optional
@@ -7,7 +7,7 @@ from config import get_ollama_config
 
 
 def embed_text(text: str, model: str = None) -> np.ndarray:
-    """Génère embedding 768-dim pour un texte unique"""
+    """Genere embedding 768-dim pour un texte unique"""
     client = get_ollama_client()
     config = get_ollama_config()
 
@@ -20,13 +20,13 @@ def embed_text(text: str, model: str = None) -> np.ndarray:
         embedding = client.embed(model, text)
         return np.array(embedding, dtype=np.float32)
     except Exception as e:
-        print(f"⚠️ Embedding failed: {e}")
-        # Retourner vecteur nul en cas d'échec
+        print(f"[WARN] Embedding failed: {e}")
+        # Retourner vecteur nul en cas d'echec
         return np.zeros(768, dtype=np.float32)
 
 
 def embed_offers_batch(offers: List[Dict[str, Any]], model: str = None) -> Dict[str, np.ndarray]:
-    """Génère embeddings pour une liste d'offres"""
+    """Genere embeddings pour une liste d'offres"""
     client = get_ollama_client()
     config = get_ollama_config()
 
@@ -52,14 +52,14 @@ def embed_offers_batch(offers: List[Dict[str, Any]], model: str = None) -> Dict[
             emb = client.embed(model, text)
             embeddings[offer_id] = np.array(emb, dtype=np.float32)
         except Exception as e:
-            print(f"⚠️ Embedding failed for {offer_id}: {e}")
+            print(f"[WARN] Embedding failed for {offer_id}: {e}")
             embeddings[offer_id] = np.zeros(768, dtype=np.float32)
 
     return embeddings
 
 
 def embed_cv(cv_text: str, model: str = None) -> np.ndarray:
-    """Génère embedding CV (une seule fois au setup)"""
+    """Genere embedding CV (une seule fois au setup)"""
     return embed_text(cv_text[:8000], model)
 
 
@@ -83,7 +83,7 @@ def cosine_similarity(a: np.ndarray, b: np.ndarray) -> float:
 def save_cv_embedding(embedding: np.ndarray, path: str = "data/cv_embedding.npy") -> None:
     """Sauvegarde embedding CV"""
     np.save(path, embedding.astype(np.float32))
-    print(f"💾 CV embedding saved: {path}")
+    print(f"[SAVE] CV embedding saved: {path}")
 
 
 def load_cv_embedding(path: str = "data/cv_embedding.npy") -> Optional[np.ndarray]:

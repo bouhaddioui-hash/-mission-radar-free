@@ -1,4 +1,4 @@
-# MissionRadar Free — Extraction Localisation via Ollama
+# MissionRadar Free  --  Extraction Localisation via Ollama
 
 import json
 from typing import List, Dict, Any
@@ -7,11 +7,11 @@ from enrich.prompts import LOCATION_EXTRACTION_PROMPT, LOCATION_SCHEMA
 
 
 DEPT_REGION_MAP = {
-    "75": "Île-de-France", "77": "Île-de-France", "78": "Île-de-France",
-    "91": "Île-de-France", "92": "Île-de-France", "93": "Île-de-France",
-    "94": "Île-de-France", "95": "Île-de-France",
-    "69": "Auvergne-Rhône-Alpes", "42": "Auvergne-Rhône-Alpes",
-    "13": "Provence-Alpes-Côte d'Azur", "31": "Occitanie",
+    "75": "Ile-de-France", "77": "Ile-de-France", "78": "Ile-de-France",
+    "91": "Ile-de-France", "92": "Ile-de-France", "93": "Ile-de-France",
+    "94": "Ile-de-France", "95": "Ile-de-France",
+    "69": "Auvergne-Rhone-Alpes", "42": "Auvergne-Rhone-Alpes",
+    "13": "Provence-Alpes-Cote d'Azur", "31": "Occitanie",
     "59": "Hauts-de-France", "67": "Grand Est", "44": "Pays de la Loire",
     "33": "Nouvelle-Aquitaine", "35": "Bretagne", "67": "Grand Est",
 }
@@ -29,7 +29,7 @@ CITY_DEPT_MAP = {
 
 
 def extract_location(title: str, description: str, location_raw: str) -> Dict[str, Any]:
-    """Extrait localisation normalisée via Ollama + fallback heuristique"""
+    """Extrait localisation normalisee via Ollama + fallback heuristique"""
 
     client = get_ollama_client()
 
@@ -47,7 +47,7 @@ def extract_location(title: str, description: str, location_raw: str) -> Dict[st
             options={"temperature": 0.1, "num_predict": 512}
         )
 
-        # Compléter département/région si ville trouvée
+        # Completer departement/region si ville trouvee
         city = result.get("city", "").lower().strip()
         if city and not result.get("department"):
             result["department"] = CITY_DEPT_MAP.get(city, "")
@@ -57,7 +57,7 @@ def extract_location(title: str, description: str, location_raw: str) -> Dict[st
         return result
 
     except Exception as e:
-        print(f"⚠️ Location extraction failed: {e}")
+        print(f"[WARN] Location extraction failed: {e}")
         return fallback_location_extract(title, description, location_raw)
 
 
@@ -67,11 +67,11 @@ def fallback_location_extract(title: str, description: str, location_raw: str) -
 
     # Remote policy
     remote_policy = "unknown"
-    if any(kw in full_text for kw in ["full remote", "100% remote", "télétravail intégral", "remote france", "anywhere in france"]):
+    if any(kw in full_text for kw in ["full remote", "100% remote", "teletravail integral", "remote france", "anywhere in france"]):
         remote_policy = "full_remote"
-    elif any(kw in full_text for kw in ["hybride", "hybrid", "télétravail partiel", "partial remote", "jours sur site"]):
+    elif any(kw in full_text for kw in ["hybride", "hybrid", "teletravail partiel", "partial remote", "jours sur site"]):
         remote_policy = "hybrid"
-    elif any(kw in full_text for kw in ["présentiel", "sur site", "on site", "bureau"]):
+    elif any(kw in full_text for kw in ["presentiel", "sur site", "on site", "bureau"]):
         remote_policy = "onsite"
 
     # Ville depuis location_raw ou texte

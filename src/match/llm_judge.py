@@ -1,5 +1,5 @@
-# MissionRadar Free — LLM Judge (Groq 70B)
-# Évaluation qualitative finale de l'adéquation profil/mission
+# MissionRadar Free  --  LLM Judge (Groq 70B)
+# Evaluation qualitative finale de l'adequation profil/mission
 
 import json
 from typing import Dict, Any, List
@@ -7,49 +7,49 @@ from match.groq_client import get_groq_client
 from config import get_profile
 
 
-JUDGE_PROMPT = """Tu es un expert recrutement freelance Data/BI/Oracle avec 15 ans d'expérience. Évalue l'adéquation entre un profil candidat et une mission.
+JUDGE_PROMPT = """Tu es un expert recrutement freelance Data/BI/Oracle avec 15 ans d'experience. Evalue l'adequation entre un profil candidat et une mission.
 
 === PROFIL CANDIDAT ===
-Compétences clés: {candidate_skills}
+Competences cles: {candidate_skills}
 Niveau d'expertise: {expertise_level}
-TJM visé: {cand_tjm_min}-{tjm_target} €/jour
-Contrats acceptés: {contract_prefs}
+TJM vise: {cand_tjm_min}-{tjm_target} €/jour
+Contrats acceptes: {contract_prefs}
 Localisation: {location_base}, max {max_commute} min trajet, remote France: {remote_france}
-Vigilances (exclure si présent): {vigilances}
-Formation/Jury accepté: {formation_accept} (TJM {formation_tjm_min}-{formation_tjm_max}, sujets: {formation_subjects})
+Vigilances (exclure si present): {vigilances}
+Formation/Jury accepte: {formation_accept} (TJM {formation_tjm_min}-{formation_tjm_max}, sujets: {formation_subjects})
 
 === MISSION ===
 Titre: {title}
 Entreprise: {company}
 Description: {description}
-Compétences demandées: {offer_skills}
+Competences demandees: {offer_skills}
 Contrat: {contract_type}
 Lieu: {location_raw} (Remote: {remote_policy})
 TJM: {off_tjm_min}-{off_tjm_max} €/jour
-Durée: {duration}
-Démarrage: {start_date}
+Duree: {duration}
+Demarrage: {start_date}
 Type formation/jury: {is_formation_jury} ({formation_type}, {formation_organisme})
 
 === INSTRUCTIONS ===
 1. EXCLUSIONS DURES (score 0, verdict EXCLU):
-   - Vigilance détectée dans la mission
+   - Vigilance detectee dans la mission
    - Contrat non compatible (CDI/CDD/stage si pas freelance/portage)
    - Lieu incompatible (ni remote France, ni IDF ≤90min)
-   - Formation/Jury non acceptée si concernée
+   - Formation/Jury non acceptee si concernee
 
-2. ÉVALUATION (si pas exclu):
-   - Compétences: match, niveau, gaps critiques
+2. EVALUATION (si pas exclu):
+   - Competences: match, niveau, gaps critiques
    - TJM: dans fourchette, au-dessus, en-dessous
    - Localisation: compatible, trajet acceptable, remote
-   - Durée/Démarrage: compatible avec dispo
-   - Formation/Jury: si concernée, sujets/TJM/organisme OK
+   - Duree/Demarrage: compatible avec dispo
+   - Formation/Jury: si concernee, sujets/TJM/organisme OK
 
-3. RÉPONSE JSON STRICTE:
+3. REPONSE JSON STRICTE:
 {
   "score": 0-100,
   "verdict": "EXCLU|FAIBLE|MOYEN|FORT|TRES_FORT",
-  "reasoning": "Explication 2-3 phrases en français",
-  "gaps": ["compétence manquante 1", "compétence manquante 2"],
+  "reasoning": "Explication 2-3 phrases en francais",
+  "gaps": ["competence manquante 1", "competence manquante 2"],
   "strengths": ["point fort 1", "point fort 2"],
   "tjm_fit": "OK|LOW|HIGH|UNKNOWN",
   "location_fit": "OK|LONG_COMMUTE|REMOTE_ONLY|UNKNOWN",
@@ -58,7 +58,7 @@ Type formation/jury: {is_formation_jury} ({formation_type}, {formation_organisme
 }
 
 VERDICTS:
-- TRES_FORT (85+): Match excellent, candidater immédiatement
+- TRES_FORT (85+): Match excellent, candidater immediatement
 - FORT (70-84): Bon match, candidater rapidement
 - MOYEN (55-69): Match correct, surveiller
 - FAIBLE (40-54): Match faible, peu prioritaire
@@ -76,8 +76,8 @@ def build_judge_prompt(candidate_profile: Dict[str, Any], offer: Dict[str, Any])
     vigilances = candidate_profile.get("vigilances", [])
     fj_prefs = candidate_profile.get("preferences", {}).get("formation_jury", {})
 
-    # Format expertise pour lisibilité
-    expertise_str = ", ".join([f"{k}: {v}" for k, v in expertise.items()]) or "Non spécifié"
+    # Format expertise pour lisibilite
+    expertise_str = ", ".join([f"{k}: {v}" for k, v in expertise.items()]) or "Non specifie"
 
     return JUDGE_PROMPT.format(
         candidate_skills=", ".join(cv_skills[:20]),
@@ -94,16 +94,16 @@ def build_judge_prompt(candidate_profile: Dict[str, Any], offer: Dict[str, Any])
         formation_tjm_max=fj_prefs.get("max_tjm", 0),
         formation_subjects=", ".join(fj_prefs.get("subjects", [])[:10]),
         title=offer.get("title", ""),
-        company=offer.get("company", "Non communiqué"),
+        company=offer.get("company", "Non communique"),
         description=offer.get("description_clean", offer.get("description", ""))[:2000],
         offer_skills=", ".join(offer.get("skills", [])[:15]),
         contract_type=offer.get("contract_type", "unknown"),
-        location_raw=offer.get("location_raw", "Non précisé"),
+        location_raw=offer.get("location_raw", "Non precise"),
         remote_policy=offer.get("remote_policy", "unknown"),
-        tjm_min=offer.get("tjm_min") or "Non communiqué",
-        tjm_max=offer.get("tjm_max") or "Non communiqué",
-        duration=offer.get("duration", "Non précisée"),
-        start_date=offer.get("start_date", "Non précisée"),
+        tjm_min=offer.get("tjm_min") or "Non communique",
+        tjm_max=offer.get("tjm_max") or "Non communique",
+        duration=offer.get("duration", "Non precisee"),
+        start_date=offer.get("start_date", "Non precisee"),
         is_formation_jury=offer.get("is_formation_jury", 0),
         formation_type=offer.get("formation_type", ""),
         formation_organisme=offer.get("formation_organisme", "")
@@ -132,7 +132,7 @@ def llm_judge(candidate_profile: Dict[str, Any], offer: Dict[str, Any]) -> Dict[
         return result
 
     except Exception as e:
-        print(f"⚠️ Groq judge failed: {e}")
+        print(f"[WARN] Groq judge failed: {e}")
         return fallback_judge(candidate_profile, offer)
 
 
@@ -148,7 +148,7 @@ def fallback_judge(profile: Dict[str, Any], offer: Dict[str, Any]) -> Dict[str, 
         return {
             "score": 0,
             "verdict": "EXCLU",
-            "reasoning": "Filtres durs échoués: " + "; ".join(reasons),
+            "reasoning": "Filtres durs echoues: " + "; ".join(reasons),
             "gaps": [],
             "strengths": [],
             "tjm_fit": "UNKNOWN",
@@ -157,7 +157,7 @@ def fallback_judge(profile: Dict[str, Any], offer: Dict[str, Any]) -> Dict[str, 
             "recommendation": "IGNORER"
         }
 
-    # Score compétences
+    # Score competences
     cand_skills = profile.get("cv", {}).get("skills", [])
     offer_skills = offer.get("skills", [])
     expertise = profile.get("cv", {}).get("expertise_level", {})
@@ -182,7 +182,7 @@ def fallback_judge(profile: Dict[str, Any], offer: Dict[str, Any]) -> Dict[str, 
     return {
         "score": int(skills_score),
         "verdict": verdict,
-        "reasoning": f"Matching heuristique: {len(skills_result['matched_skills'])}/{len(offer_skills)} compétences communes. " + "; ".join(reasons[:3]),
+        "reasoning": f"Matching heuristique: {len(skills_result['matched_skills'])}/{len(offer_skills)} competences communes. " + "; ".join(reasons[:3]),
         "gaps": skills_result["missing_skills"][:5],
         "strengths": skills_result["matched_skills"][:5],
         "tjm_fit": "UNKNOWN",

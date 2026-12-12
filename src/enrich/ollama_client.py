@@ -1,5 +1,5 @@
-# MissionRadar Free — Client Ollama Local
-# Gestion connexion, pull modèles, génération JSON structuré
+# MissionRadar Free  --  Client Ollama Local
+# Gestion connexion, pull modeles, generation JSON structure
 
 import ollama
 import json
@@ -22,7 +22,7 @@ class OllamaClient:
         self._available_models = None
 
     def list_models(self) -> List[str]:
-        """Liste les modèles installés localement"""
+        """Liste les modeles installes localement"""
         try:
             resp = self.client.list()
             return [m['name'] for m in resp.get('models', [])]
@@ -31,22 +31,22 @@ class OllamaClient:
             return []
 
     def pull_model(self, model_name: str) -> bool:
-        """Pull un modèle (streaming avec progression)"""
+        """Pull un modele (streaming avec progression)"""
         try:
             logger.info(f"Pulling model {model_name}...")
             for progress in self.client.pull(model_name, stream=True):
                 status = progress.get('status', '')
                 if 'completed' in progress:
                     logger.info(f"  {status}: {progress.get('completed', 0)}/{progress.get('total', 0)}")
-            logger.info(f"✅ Model {model_name} pulled")
+            logger.info(f"[OK] Model {model_name} pulled")
             self._available_models = None  # Invalidate cache
             return True
         except Exception as e:
-            logger.error(f"❌ Pull failed for {model_name}: {e}")
+            logger.error(f"[ERROR] Pull failed for {model_name}: {e}")
             return False
 
     def ensure_model(self, model_name: str, fallbacks: List[str] = None) -> str:
-        """Assure qu'un modèle est dispo, essaie fallbacks sinon"""
+        """Assure qu'un modele est dispo, essaie fallbacks sinon"""
         available = self.list_models()
 
         if model_name in available:
@@ -75,7 +75,7 @@ class OllamaClient:
         options: Optional[Dict] = None,
         max_retries: int = 2
     ) -> Dict[str, Any]:
-        """Génère JSON structuré avec validation"""
+        """Genere JSON structure avec validation"""
 
         model = self.ensure_model(model)
 
@@ -89,7 +89,7 @@ class OllamaClient:
         # Ajouter instruction schema si fourni
         full_prompt = prompt
         if schema:
-            full_prompt += f"\n\nRéponds UNIQUEMENT en JSON valide selon ce schéma:\n{json.dumps(schema, ensure_ascii=False)}"
+            full_prompt += f"\n\nReponds UNIQUEMENT en JSON valide selon ce schema:\n{json.dumps(schema, ensure_ascii=False)}"
 
         last_error = None
         for attempt in range(max_retries + 1):
@@ -129,7 +129,7 @@ class OllamaClient:
         prompt: str,
         options: Optional[Dict] = None
     ) -> str:
-        """Génère texte libre"""
+        """Genere texte libre"""
         model = self.ensure_model(model)
 
         opts = {
@@ -142,13 +142,13 @@ class OllamaClient:
         return resp.get('response', '').strip()
 
     def embed(self, model: str, text: str) -> List[float]:
-        """Génère embedding pour un texte"""
+        """Genere embedding pour un texte"""
         model = self.ensure_model(model)
         resp = self.client.embeddings(model=model, prompt=text)
         return resp.get('embedding', [])
 
     def embed_batch(self, model: str, texts: List[str]) -> List[List[float]]:
-        """Embeddings batch (séquentiel pour l'instant)"""
+        """Embeddings batch (sequentiel pour l'instant)"""
         return [self.embed(model, t) for t in texts]
 
     def _extract_json(self, text: str) -> Optional[Dict]:
@@ -174,31 +174,31 @@ def get_ollama_client() -> OllamaClient:
     return _client
 
 
-# Helpers pour prompts structurés
+# Helpers pour prompts structures
 def build_extraction_prompt(
     task: str,
     fields: List[str],
     context: str,
     examples: List[Dict] = None
 ) -> str:
-    """Construit un prompt d'extraction standardisé"""
+    """Construit un prompt d'extraction standardise"""
 
     fields_desc = "\n".join([f"- {f}: {fields[f] if isinstance(fields, dict) else 'extraire depuis le contexte'}" for f in fields])
 
-    prompt = f"""Tu es un expert extraction de données pour offres d'emploi freelance tech.
+    prompt = f"""Tu es un expert extraction de donnees pour offres d'emploi freelance tech.
 
-TÂCHE: {task}
+TACHE: {task}
 
-CHAMPS À EXTRAIRE:
+CHAMPS A EXTRAIRE:
 {fields_desc}
 
 CONTEXTE (offre d'emploi):
 {context[:4000]}
 
-RÈGLES:
-- Réponds UNIQUEMENT en JSON valide
+REGLES:
+- Reponds UNIQUEMENT en JSON valide
 - Si info absente: null ou [] selon type
-- Normalise les valeurs (ex: compétences en PascalCase)
+- Normalise les valeurs (ex: competences en PascalCase)
 - Pas de commentaire, pas de markdown"""
 
     if examples:

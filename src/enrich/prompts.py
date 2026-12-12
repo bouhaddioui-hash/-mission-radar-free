@@ -1,46 +1,46 @@
-# MissionRadar Free — Prompts Ollama pour Enrichissement
-# Prompts structurés pour extraction JSON depuis offres brutes
+# MissionRadar Free  --  Prompts Ollama pour Enrichissement
+# Prompts structures pour extraction JSON depuis offres brutes
 
 import json
 from typing import Dict, Any, List
 
-# Compétences cibles normalisées (référence)
+# Competences cibles normalisees (reference)
 TARGET_SKILLS = [
     "Oracle", "PL/SQL", "SQL", "Informatica", "PowerCenter", "IDMC", "IICS",
     "Business Analysis", "AMOA", "Product Owner", "Data Product", "Data Analyst",
     "Data Engineer", "Data Governance", "Data Quality", "ETL", "ELT", "Talend",
     "Power BI", "BIRT", "Reporting", "PostgreSQL", "MySQL", "Sybase", "SQL Server",
-    "T-SQL", "DBA", "Administration", "Tuning", "Modélisation", "Merise", "UML",
+    "T-SQL", "DBA", "Administration", "Tuning", "Modelisation", "Merise", "UML",
     "Power AMC", "Oracle Designer", "Recueil De Besoin", "Gestion De Projet",
-    "Pilotage", "Agile", "Scrum", "Data Management", "Gouvernance", "Qualité",
+    "Pilotage", "Agile", "Scrum", "Data Management", "Gouvernance", "Qualite",
     "Python", "Java", "JavaScript", "React", "Angular", "Node.js", "Spring",
     "Django", "Flask", "API", "Microservices", "Kubernetes", "Docker",
     "AWS", "Azure", "GCP", "Cloud", "DevOps", "CI/CD", "Git", "Linux"
 ]
 
 # ============================================================
-# PROMPT 1: EXTRACTION COMPÉTENCES
+# PROMPT 1: EXTRACTION COMPETENCES
 # ============================================================
-SKILLS_EXTRACTION_PROMPT = f"""Tu es un expert extraction de compétences techniques pour offres freelance Data/BI/Oracle.
+SKILLS_EXTRACTION_PROMPT = f"""Tu es un expert extraction de competences techniques pour offres freelance Data/BI/Oracle.
 
-CHAMPS À EXTRAIRE:
-- skills: liste de compétences techniques détectées (normalisées en PascalCase)
+CHAMPS A EXTRAIRE:
+- skills: liste de competences techniques detectees (normalisees en PascalCase)
 
-COMPÉTENCES DE RÉFÉRENCE (utilise ces termes exacts):
+COMPETENCES DE REFERENCE (utilise ces termes exacts):
 {', '.join(TARGET_SKILLS)}
 
 CONTEXTE OFFRE:
 Titre: {{title}}
 Description: {{description}}
 
-RÈGLES:
-1. Extrais UNIQUEMENT les compétences présentes explicitement dans le texte
-2. Normalise en PascalCase: "pl/sql" → "PL/SQL", "power bi" → "Power BI", "etl/elt" → "ETL, ELT"
-3. Inclus les synonymes: "business analyst" → "Business Analysis", "amoa" → "AMOA"
-4. Max 20 compétences, triées par pertinence
+REGLES:
+1. Extrais UNIQUEMENT les competences presentes explicitement dans le texte
+2. Normalise en PascalCase: "pl/sql" -> "PL/SQL", "power bi" -> "Power BI", "etl/elt" -> "ETL, ELT"
+3. Inclus les synonymes: "business analyst" -> "Business Analysis", "amoa" -> "AMOA"
+4. Max 20 competences, triees par pertinence
 5. Si aucune: []
 
-RÉPONSE JSON:
+REPONSE JSON:
 {{
   "skills": ["Competence1", "Competence2", ...]
 }}"""
@@ -48,26 +48,26 @@ RÉPONSE JSON:
 # ============================================================
 # PROMPT 2: EXTRACTION TJM
 # ============================================================
-TJM_EXTRACTION_PROMPT = """Tu es un expert extraction de rémunération (TJM) pour missions freelance.
+TJM_EXTRACTION_PROMPT = """Tu es un expert extraction de remuneration (TJM) pour missions freelance.
 
-CHAMPS À EXTRAIRE:
+CHAMPS A EXTRAIRE:
 - tjm_min: nombre entier (minimum €/jour) ou null
 - tjm_max: nombre entier (maximum €/jour) ou null
-- tjm_raw: string brute trouvée (ex: "500-600€/jour", "500€/j", "450 à 550 euros par jour")
-- currency: "EUR" (par défaut)
+- tjm_raw: string brute trouvee (ex: "500-600€/jour", "500€/j", "450 a 550 euros par jour")
+- currency: "EUR" (par defaut)
 
 CONTEXTE OFFRE:
 Titre: {title}
 Description: {description}
 
-RÈGLES:
-1. Cherche patterns: "X€/jour", "X € par jour", "X-X€", "X à Y euros", "TJM", "taux journalier", "daily rate"
+REGLES:
+1. Cherche patterns: "X€/jour", "X € par jour", "X-X€", "X a Y euros", "TJM", "taux journalier", "daily rate"
 2. Si fourchette: min/max. Si valeur unique: min=max=valeur
-3. Ignore salaires annuels (ex: "50k€/an") sauf si conversion évidente
-4. Si TJM non mentionné: null, null, ""
+3. Ignore salaires annuels (ex: "50k€/an") sauf si conversion evidente
+4. Si TJM non mentionne: null, null, ""
 5. Nettoie: retire espaces, "€", "EUR", "euros", "/jour", "par jour"
 
-RÉPONSE JSON:
+REPONSE JSON:
 {
   "tjm_min": 500,
   "tjm_max": 650,
@@ -80,10 +80,10 @@ RÉPONSE JSON:
 # ============================================================
 LOCATION_EXTRACTION_PROMPT = """Tu es un expert extraction de localisation pour missions freelance France.
 
-CHAMPS À EXTRAIRE:
-- city: ville normalisée (ex: "Paris", "Boulogne-Billancourt", "Lyon") ou ""
-- department: département 2 chiffres (ex: "75", "92", "69") ou ""
-- region: région normalisée (ex: "Île-de-France", "Auvergne-Rhône-Alpes") ou ""
+CHAMPS A EXTRAIRE:
+- city: ville normalisee (ex: "Paris", "Boulogne-Billancourt", "Lyon") ou ""
+- department: departement 2 chiffres (ex: "75", "92", "69") ou ""
+- region: region normalisee (ex: "Ile-de-France", "Auvergne-Rhone-Alpes") ou ""
 - remote_policy: "full_remote", "hybrid", "onsite", "unknown"
 - max_commute_min: entier (minutes max trajet si hybride) ou null
 
@@ -92,22 +92,22 @@ Titre: {title}
 Description: {description}
 Localisation brute: {location_raw}
 
-RÈGLES:
-1. Ville: extrait depuis "Paris", "Boulogne", "La Défense", "Remote", "Télétravail", etc.
-2. Département: déduit de la ville (75=Paris, 92=Hauts-de-Seine, 93=Seine-Saint-Denis, 94=Val-de-Marne, 78=Yvelines, 91=Essonne, 77=Seine-et-Marne, 95=Val-d'Oise)
-3. Région: déduite du département
+REGLES:
+1. Ville: extrait depuis "Paris", "Boulogne", "La Defense", "Remote", "Teletravail", etc.
+2. Departement: deduit de la ville (75=Paris, 92=Hauts-de-Seine, 93=Seine-Saint-Denis, 94=Val-de-Marne, 78=Yvelines, 91=Essonne, 77=Seine-et-Marne, 95=Val-d'Oise)
+3. Region: deduite du departement
 4. Remote policy:
-   - "full_remote" si: "full remote", "100% remote", "télétravail intégral", "remote france", "anywhere in france"
-   - "hybrid" si: "hybride", "X jours sur site", "partial remote", "télétravail partiel"
-   - "onsite" si: "présentiel", "sur site", "on site", "bureau"
+   - "full_remote" si: "full remote", "100% remote", "teletravail integral", "remote france", "anywhere in france"
+   - "hybrid" si: "hybride", "X jours sur site", "partial remote", "teletravail partiel"
+   - "onsite" si: "presentiel", "sur site", "on site", "bureau"
    - "unknown" sinon
 5. Max commute: si hybride, extrait "X min", "X minutes", "moins de X min" depuis texte
 
-RÉPONSE JSON:
+REPONSE JSON:
 {
   "city": "Paris",
   "department": "75",
-  "region": "Île-de-France",
+  "region": "Ile-de-France",
   "remote_policy": "hybrid",
   "max_commute_min": 45
 }"""
@@ -117,7 +117,7 @@ RÉPONSE JSON:
 # ============================================================
 CONTRACT_EXTRACTION_PROMPT = """Tu es un expert classification de type de contrat pour missions freelance.
 
-CHAMPS À EXTRAIRE:
+CHAMPS A EXTRAIRE:
 - contract_type: "freelance", "portage", "cdi", "cdd", "stage", "alternance", "unknown"
 - is_formation_jury: 0 ou 1
 - formation_type: "formateur", "jury", "vacataire", "intervenant", ""
@@ -127,19 +127,19 @@ CONTEXTE OFFRE:
 Titre: {title}
 Description: {description}
 
-RÈGLES CONTRAT:
-1. "freelance" si: freelance, indépendant, mission, contractor, auto-entrepreneur
+REGLES CONTRAT:
+1. "freelance" si: freelance, independant, mission, contractor, auto-entrepreneur
 2. "portage" si: portage salarial, portage
 3. "cdi"/"cdd"/"stage"/"alternance" si explicite ET pas freelance/portage
-4. Priorité: freelance/portage > salarie si les deux mentionnés
+4. Priorite: freelance/portage > salarie si les deux mentionnes
 5. "unknown" si pas clair
 
-RÈGLES FORMATION/JURY:
-1. is_formation_jury=1 si: formateur, enseignant, vacataire, jury, titre professionnel, RNCP, certification, soutenance, évaluateur, correcteur, membre de jury
+REGLES FORMATION/JURY:
+1. is_formation_jury=1 si: formateur, enseignant, vacataire, jury, titre professionnel, RNCP, certification, soutenance, evaluateur, correcteur, membre de jury
 2. formation_type: "jury" si jury/titre professionnel/RNCP/soutenance, sinon "formateur"
-3. formation_organisme: DAWAN, OUICODING, AFPA, CCI, GRETA, Certifopac, France Compétences, école, CFA, université, institut
+3. formation_organisme: DAWAN, OUICODING, AFPA, CCI, GRETA, Certifopac, France Competences, ecole, CFA, universite, institut
 
-RÉPONSE JSON:
+REPONSE JSON:
 {
   "contract_type": "freelance",
   "is_formation_jury": 0,
@@ -152,7 +152,7 @@ RÉPONSE JSON:
 # ============================================================
 DATE_EXTRACTION_PROMPT = """Tu es un expert extraction de date de publication pour offres d'emploi.
 
-CHAMPS À EXTRAIRE:
+CHAMPS A EXTRAIRE:
 - publication_date: ISO 8601 (YYYY-MM-DDTHH:MM:SSZ) ou ""
 - confidence: "high", "medium", "low"
 
@@ -161,46 +161,46 @@ Titre: {title}
 Description: {description}
 Date brute source: {raw_date}
 
-RÈGLES:
-1. Cherche: "Publié le", "Publiée le", "Posté le", "Mis en ligne le", "Date de publication"
-2. Formats: "09/12/2024", "09-12-2024", "9 déc 2024", "9 décembre 2024", "2024-12-09"
-3. Si heure présente: l'inclure. Sinon: 00:00:00
+REGLES:
+1. Cherche: "Publie le", "Publiee le", "Poste le", "Mis en ligne le", "Date de publication"
+2. Formats: "09/12/2024", "09-12-2024", "9 dec 2024", "9 decembre 2024", "2024-12-09"
+3. Si heure presente: l'inclure. Sinon: 00:00:00
 4. Timezone:假设 Europe/Paris (UTC+1/UTC+2)
 5. Si date brute source fiable: l'utiliser
 6. Si multiple dates: prendre la plus ancienne (publication originale)
 7. Si aucune date: "", confidence: "low"
 
-RÉPONSE JSON:
+REPONSE JSON:
 {
   "publication_date": "2024-12-09T10:30:00Z",
   "confidence": "high"
 }"""
 
 # ============================================================
-# PROMPT 6: EXTRACTION DURÉE / DÉMARRAGE
+# PROMPT 6: EXTRACTION DUREE / DEMARRAGE
 # ============================================================
-DURATION_START_PROMPT = """Tu es un expert extraction durée et date de démarrage mission.
+DURATION_START_PROMPT = """Tu es un expert extraction duree et date de demarrage mission.
 
-CHAMPS À EXTRAIRE:
-- duration: string normalisée (ex: "6 mois", "3 mois renouvelable", "Mission longue") ou ""
+CHAMPS A EXTRAIRE:
+- duration: string normalisee (ex: "6 mois", "3 mois renouvelable", "Mission longue") ou ""
 - start_date: ISO 8601 date only (YYYY-MM-DD) ou "ASAP" ou ""
 
 CONTEXTE OFFRE:
 Titre: {title}
 Description: {description}
 
-RÈGLES DURÉE:
-1. Cherche: "durée", "mission de", "pour", "mois", "semaines", "année"
-2. Normalise: "6 mois" → "6 mois", "3 mois renouvelable" → "3 mois renouvelable"
+REGLES DUREE:
+1. Cherche: "duree", "mission de", "pour", "mois", "semaines", "annee"
+2. Normalise: "6 mois" -> "6 mois", "3 mois renouvelable" -> "3 mois renouvelable"
 3. Si CDI/permanent: ""
 
-RÈGLES DÉMARRAGE:
-1. Cherche: "démarrage", "disponibilité", "début", "start", "asap", "immédiat"
-2. "ASAP" si: asap, immédiat, dès que possible, tout de suite
-3. Date précise: normaliser en YYYY-MM-DD
-4. Si non mentionné: ""
+REGLES DEMARRAGE:
+1. Cherche: "demarrage", "disponibilite", "debut", "start", "asap", "immediat"
+2. "ASAP" si: asap, immediat, des que possible, tout de suite
+3. Date precise: normaliser en YYYY-MM-DD
+4. Si non mentionne: ""
 
-RÉPONSE JSON:
+REPONSE JSON:
 {
   "duration": "6 mois renouvelable",
   "start_date": "ASAP"
@@ -211,7 +211,7 @@ RÉPONSE JSON:
 # ============================================================
 FULL_ENRICHMENT_PROMPT = f"""Tu es un expert enrichissement d'offres freelance tech pour matching CV.
 
-EXTRAITS À RETOURNER (JSON uniquement):
+EXTRAITS A RETOURNER (JSON uniquement):
 {{
   "skills": ["Competence1", "Competence2", ...],  // max 20, depuis: {', '.join(TARGET_SKILLS[:30])}...
   "tjm_min": 500,
@@ -219,7 +219,7 @@ EXTRAITS À RETOURNER (JSON uniquement):
   "tjm_raw": "500-650€/jour",
   "city": "Paris",
   "department": "75",
-  "region": "Île-de-France",
+  "region": "Ile-de-France",
   "remote_policy": "hybrid",
   "max_commute_min": 45,
   "contract_type": "freelance",
@@ -238,20 +238,20 @@ Description: {{description}}
 Localisation brute: {{location_raw}}
 Date brute: {{raw_date}}
 
-RÈGLES GLOBALES:
-- Skills: normalise PascalCase, max 20, depuis liste référence
+REGLES GLOBALES:
+- Skills: normalise PascalCase, max 20, depuis liste reference
 - TJM: patterns €/jour, fourchette ou valeur unique
-- Localisation: ville→dépt→région, remote policy fine
+- Localisation: ville->dept->region, remote policy fine
 - Contrat: freelance/portage prioritaire sur salarie
-- Formation/Jury: détecte formateur, jury, vacataire, organisme connu
+- Formation/Jury: detecte formateur, jury, vacataire, organisme connu
 - Date: ISO 8601, timezone Europe/Paris
-- Seniority: junior/confirmé/senior/expert depuis "X ans", "senior", "lead", "expert"
+- Seniority: junior/confirme/senior/expert depuis "X ans", "senior", "lead", "expert"
 - Si info absente: null ou "" selon type
 - Confiance globale: high/medium/low
 
-RÉPONSE: JSON UNIQUEMENT, PAS DE MARKDOWN, PAS DE COMMENTAIRE"""
+REPONSE: JSON UNIQUEMENT, PAS DE MARKDOWN, PAS DE COMMENTAIRE"""
 
-# Schémas JSON pour validation
+# Schemas JSON pour validation
 SKILLS_SCHEMA = {
     "type": "object",
     "properties": {

@@ -1,5 +1,5 @@
-# MissionRadar Free — Slack Webhook (Optionnel)
-# Notifications Slack pour scores élevés
+# MissionRadar Free  --  Slack Webhook (Optionnel)
+# Notifications Slack pour scores eleves
 
 import os
 import json
@@ -34,28 +34,28 @@ def send_slack_alert(offer: Dict[str, Any], match: Dict[str, Any]) -> bool:
 
     # Construire message
     fields = [
-        {"title": "Entreprise", "value": offer.get("company", "Non communiqué"), "short": True},
-        {"title": "Lieu", "value": offer.get("location_raw", "Non précisé"), "short": True},
-        {"title": "TJM", "value": f"{offer.get('tjm_min', '?')}-{offer.get('tjm_max', '?')}€" if offer.get("tjm_min") else "Non communiqué", "short": True},
+        {"title": "Entreprise", "value": offer.get("company", "Non communique"), "short": True},
+        {"title": "Lieu", "value": offer.get("location_raw", "Non precise"), "short": True},
+        {"title": "TJM", "value": f"{offer.get('tjm_min', '?')}-{offer.get('tjm_max', '?')}€" if offer.get("tjm_min") else "Non communique", "short": True},
         {"title": "Contrat", "value": offer.get("contract_type", "Inconnu").title(), "short": True},
         {"title": "Remote", "value": offer.get("remote_policy", "Inconnu").replace("_", " ").title(), "short": True},
-        {"title": "Durée", "value": offer.get("duration", "Non précisée"), "short": True},
+        {"title": "Duree", "value": offer.get("duration", "Non precisee"), "short": True},
     ]
 
     strengths = match.get("match_strengths", [])[:5]
     if strengths:
-        fields.append({"title": "✅ Compétences", "value": ", ".join(strengths), "short": False})
+        fields.append({"title": "[OK] Competences", "value": ", ".join(strengths), "short": False})
 
     gaps = match.get("match_gaps", [])[:3]
     if gaps:
-        fields.append({"title": "⚠️ Manquantes", "value": ", ".join(gaps), "short": False})
+        fields.append({"title": "[WARN] Manquantes", "value": ", ".join(gaps), "short": False})
 
     payload = {
         "attachments": [{
             "color": color,
             "title": f"{offer.get('title', 'Sans titre')}",
             "title_link": offer.get("url", ""),
-            "text": f"*Score: {score}%* — {verdict}\n{match.get('match_reasoning', '')[:200]}",
+            "text": f"*Score: {score}%*  --  {verdict}\n{match.get('match_reasoning', '')[:200]}",
             "fields": fields,
             "footer": "MissionRadar Free",
             "ts": int(__import__('time').time())
@@ -69,5 +69,5 @@ def send_slack_alert(offer: Dict[str, Any], match: Dict[str, Any]) -> bool:
         print(f"📱 Slack alert sent: {offer.get('title', '')[:50]}")
         return True
     except Exception as e:
-        print(f"❌ Slack webhook failed: {e}")
+        print(f"[ERROR] Slack webhook failed: {e}")
         return False

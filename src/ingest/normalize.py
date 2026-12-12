@@ -1,5 +1,5 @@
-# MissionRadar Free — Normalisation & Schéma JobOffer
-# Schéma unifié pour toutes les sources
+# MissionRadar Free  --  Normalisation & Schema JobOffer
+# Schema unifie pour toutes les sources
 
 from dataclasses import dataclass, field, asdict
 from typing import Optional, List, Dict, Any
@@ -11,7 +11,7 @@ import re
 
 
 class JobOffer(BaseModel):
-    """Schéma unifié d'une offre de mission — Toutes sources convergent ici"""
+    """Schema unifie d'une offre de mission  --  Toutes sources convergent ici"""
 
     # Identifiants
     id: str = Field(..., description="Hash unique source+URL (16 chars)")
@@ -24,16 +24,16 @@ class JobOffer(BaseModel):
     company: str = Field(default="", description="Entreprise cliente")
     company_url: str = Field(default="", description="URL entreprise")
     description: str = Field(default="", description="HTML brut de la source")
-    description_clean: str = Field(default="", description="Texte nettoyé (sans HTML)")
+    description_clean: str = Field(default="", description="Texte nettoye (sans HTML)")
 
     # Contrat
     contract_type: str = Field(default="unknown", description="freelance, portage, cdi, cdd, unknown")
 
     # Localisation
     location_raw: str = Field(default="", description="Localisation brute source")
-    city: str = Field(default="", description="Ville normalisée")
-    department: str = Field(default="", description="Département (75, 92, etc.)")
-    region: str = Field(default="", description="Région normalisée")
+    city: str = Field(default="", description="Ville normalisee")
+    department: str = Field(default="", description="Departement (75, 92, etc.)")
+    region: str = Field(default="", description="Region normalisee")
     remote_policy: str = Field(default="unknown", description="full_remote, hybrid, onsite, unknown")
     max_commute_min: Optional[int] = Field(default=None, description="Trajets max si hybride")
 
@@ -48,27 +48,27 @@ class JobOffer(BaseModel):
     tjm_raw: str = Field(default="", description="TJM brut source (ex: '500-600€')")
 
     # Mission details
-    duration: str = Field(default="", description="Durée (ex: '6 mois')")
-    start_date: str = Field(default="", description="Date démarrage (ISO ou 'ASAP')")
-    skills: List[str] = Field(default_factory=list, description="Compétences extraites (normalisées)")
-    seniority: str = Field(default="", description="junior, confirmé, senior, expert, unknown")
+    duration: str = Field(default="", description="Duree (ex: '6 mois')")
+    start_date: str = Field(default="", description="Date demarrage (ISO ou 'ASAP')")
+    skills: List[str] = Field(default_factory=list, description="Competences extraites (normalisees)")
+    seniority: str = Field(default="", description="junior, confirme, senior, expert, unknown")
 
     # Flags
     remote_ok: int = Field(default=0, description="1 si remote explicite")
     is_formation_jury: int = Field(default=0, description="1 si formation/jury")
 
-    # Formation/Jury détails
+    # Formation/Jury details
     formation_type: str = Field(default="", description="formateur, jury, vacataire, intervenant")
     formation_organisme: str = Field(default="", description="Organisme (DAWAN, AFPA, etc.)")
     formation_subjects: List[str] = Field(default_factory=list)
-    formation_format: str = Field(default="", description="présentiel, distanciel, hybride")
+    formation_format: str = Field(default="", description="presentiel, distanciel, hybride")
     formation_duration_days: Optional[int] = Field(default=None)
     formation_tjm_per_candidate: Optional[int] = Field(default=None)
 
     # Payload source original (pour debug/reprocessing)
     raw_payload: str = Field(default="", description="JSON brut de la source")
 
-    # Résultats matching (remplis par match engine)
+    # Resultats matching (remplis par match engine)
     match_score: Optional[int] = Field(default=None, description="Score final 0-100")
     match_verdict: Optional[str] = Field(default=None, description="EXCLU, FAIBLE, MOYEN, FORT, TRES_FORT")
     match_skills_score: Optional[float] = Field(default=None)
@@ -88,7 +88,7 @@ class JobOffer(BaseModel):
     def generate_id_if_missing(cls, v: str, info) -> str:
         if v:
             return v
-        # Généré depuis source + url si pas fourni
+        # Genere depuis source + url si pas fourni
         source = info.data.get('source', '')
         url = info.data.get('url', '')
         if source and url:
@@ -106,7 +106,7 @@ class JobOffer(BaseModel):
             dt = date_parser.parse(v, fuzzy=True)
             return dt.isoformat()
         except Exception:
-            return v  # Garder tel quel si parsing échoue
+            return v  # Garder tel quel si parsing echoue
 
     @field_validator('skills', mode='before')
     @classmethod
@@ -150,69 +150,69 @@ class JobOffer(BaseModel):
         return cls(**d)
 
 
-# Mots-clés pour détection contrat freelance
+# Mots-cles pour detection contrat freelance
 FREELANCE_KEYWORDS = [
-    "freelance", "freelancing", "indépendant", "indépendante",
+    "freelance", "freelancing", "independant", "independante",
     "portage", "portage salarial", "mission", "contractor",
-    "auto-entrepreneur", "micro-entrepreneur", "consultant indépendant"
+    "auto-entrepreneur", "micro-entrepreneur", "consultant independant"
 ]
 
 EXCLUDED_CONTRACT_KEYWORDS = [
     "cdi", "cdd", "stage", "alternance", "apprentissage",
-    "permanent", "salarié", "salariée", "full-time", "temps plein",
-    "emploi permanent", "contrat à durée indéterminée", "contrat à durée déterminée"
+    "permanent", "salarie", "salariee", "full-time", "temps plein",
+    "emploi permanent", "contrat a duree indeterminee", "contrat a duree determinee"
 ]
 
 REMOTE_KEYWORDS = [
-    "full remote", "100% remote", "télétravail intégral", "télétravail total",
-    "remote france", "remote france entière", "télétravail france",
+    "full remote", "100% remote", "teletravail integral", "teletravail total",
+    "remote france", "remote france entiere", "teletravail france",
     "anywhere in france", "partout en france"
 ]
 
 HYBRID_KEYWORDS = [
-    "hybride", "hybrid", "télétravail partiel", "partial remote",
-    "jours sur site", "days on site", "présentiel partiel"
+    "hybride", "hybrid", "teletravail partiel", "partial remote",
+    "jours sur site", "days on site", "presentiel partiel"
 ]
 
 ONSITE_KEYWORDS = [
-    "présentiel", "sur site", "on site", "bureau", "office"
+    "presentiel", "sur site", "on site", "bureau", "office"
 ]
 
 FORMATION_JURY_KEYWORDS = {
     "formation": [
         "formateur", "formatrice", "enseignant", "enseignante",
-        "vacataire", "intervenant", "intervenante", "pédagogique",
+        "vacataire", "intervenant", "intervenante", "pedagogique",
         "trainer", "instructor", "teacher", "professeur", "professeure"
     ],
     "jury": [
         "jury", "titre professionnel", "rncp", "certification",
-        "soutenance", "examen", "évaluateur", "évaluatrice",
+        "soutenance", "examen", "evaluateur", "evaluatrice",
         "correcteur", "correctrice", "assesseur", "assesseure",
-        "membre de jury", "président de jury", "president de jury"
+        "membre de jury", "president de jury", "president de jury"
     ]
 }
 
 VIGILANCE_KEYWORDS = [
     "oracle ebs", "oracle financials", "oracle erp", "e-business suite",
     "corporate actions", "withholding tax", "asset servicing",
-    "titres", "fiscalité", "corporate action", "withholding"
+    "titres", "fiscalite", "corporate action", "withholding"
 ]
 
 
 def detect_contract_type(text: str) -> str:
-    """Détecte le type de contrat depuis le texte"""
+    """Detecte le type de contrat depuis le texte"""
     text_lower = text.lower()
 
-    # Vérifier exclusions d'abord
+    # Verifier exclusions d'abord
     for kw in EXCLUDED_CONTRACT_KEYWORDS:
         if kw in text_lower:
-            # Mais si freelance explicite aussi présent, c'est freelance
+            # Mais si freelance explicite aussi present, c'est freelance
             for fw in FREELANCE_KEYWORDS:
                 if fw in text_lower:
                     return "freelance"
             return "excluded"
 
-    # Vérifier freelance explicite
+    # Verifier freelance explicite
     for kw in FREELANCE_KEYWORDS:
         if kw in text_lower:
             if "portage" in kw:
@@ -223,7 +223,7 @@ def detect_contract_type(text: str) -> str:
 
 
 def detect_remote_policy(text: str) -> str:
-    """Détecte la politique remote"""
+    """Detecte la politique remote"""
     text_lower = text.lower()
 
     for kw in REMOTE_KEYWORDS:
@@ -242,7 +242,7 @@ def detect_remote_policy(text: str) -> str:
 
 
 def detect_formation_jury(text: str) -> tuple[int, str, str]:
-    """Détecte si formation/jury et retourne (flag, type, organisme)"""
+    """Detecte si formation/jury et retourne (flag, type, organisme)"""
     text_lower = text.lower()
 
     # Jury
@@ -274,7 +274,7 @@ def extract_organisme(text: str) -> str:
 
 
 def detect_vigilances(text: str) -> List[str]:
-    """Détecte les vigilances métier"""
+    """Detecte les vigilances metier"""
     found = []
     text_lower = text.lower()
     for kw in VIGILANCE_KEYWORDS:
@@ -284,7 +284,7 @@ def detect_vigilances(text: str) -> List[str]:
 
 
 def clean_html(html: str) -> str:
-    """Nettoie HTML → texte brut"""
+    """Nettoie HTML -> texte brut"""
     if not html:
         return ""
     # Supprimer scripts/styles
@@ -293,7 +293,7 @@ def clean_html(html: str) -> str:
     html = re.sub(r'</(p|div|br|li|tr|h[1-6])>', '\n', html, flags=re.IGNORECASE)
     # Supprimer autres balises
     html = re.sub(r'<[^>]+>', ' ', html)
-    # Décoder entités HTML
+    # Decoder entites HTML
     html = html.replace('&nbsp;', ' ').replace('&amp;', '&').replace('&lt;', '<').replace('&gt;', '>').replace('&quot;', '"').replace('&#39;', "'")
     # Normaliser espaces
     html = re.sub(r'\s+', ' ', html).strip()
@@ -301,16 +301,16 @@ def clean_html(html: str) -> str:
 
 
 def normalize_job_offer(raw: Dict[str, Any], source: str) -> JobOffer:
-    """Point d'entrée normalisation depuis dict brut source"""
+    """Point d'entree normalisation depuis dict brut source"""
 
-    # Générer ID si absent
+    # Generer ID si absent
     offer_id = raw.get('id') or hashlib.sha256(f"{source}|{raw.get('url', '')}".encode()).hexdigest()[:16]
 
-    # Texte complet pour détection
+    # Texte complet pour detection
     full_text = f"{raw.get('title', '')} {raw.get('description', '')} {raw.get('description_clean', '')}"
     clean_desc = clean_html(raw.get('description', ''))
 
-    # Détections automatiques
+    # Detections automatiques
     contract_type = raw.get('contract_type') or detect_contract_type(full_text)
     remote_policy = raw.get('remote_policy') or detect_remote_policy(full_text)
     is_fj, fj_type, fj_org = detect_formation_jury(full_text)
@@ -372,12 +372,12 @@ def is_relevant(offer: JobOffer, target_keywords: List[str], exclude_keywords: L
 
     full_text = f"{offer.title} {offer.description_clean}".lower()
 
-    # Mots-clés exclus
+    # Mots-cles exclus
     for kw in exclude_keywords:
         if kw.lower() in full_text:
             return False
 
-    # Au moins un mot-clé cible
+    # Au moins un mot-cle cible
     for kw in target_keywords:
         if kw.lower() in full_text:
             return True

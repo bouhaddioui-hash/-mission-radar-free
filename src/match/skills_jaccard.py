@@ -1,4 +1,4 @@
-# MissionRadar Free — Similarité Compétences (Jaccard + Pondération Expertise)
+# MissionRadar Free  --  Similarite Competences (Jaccard + Ponderation Expertise)
 
 from typing import List, Dict, Set, Any
 from config import get_profile
@@ -13,7 +13,7 @@ def load_expertise_levels() -> Dict[str, str]:
 EXPERTISE_WEIGHTS = {
     "expert": 1.5,
     "senior": 1.2,
-    "confirmé": 1.0,
+    "confirme": 1.0,
     "junior": 0.7,
     "unknown": 0.5
 }
@@ -38,7 +38,7 @@ def weighted_jaccard(
     offer_skills: List[str],
     expertise_levels: Dict[str, str] = None
 ) -> float:
-    """Jaccard pondéré par niveau d'expertise du candidat"""
+    """Jaccard pondere par niveau d'expertise du candidat"""
 
     if not candidate_skills or not offer_skills:
         return 0.0
@@ -62,7 +62,7 @@ def weighted_jaccard(
         weight = EXPERTISE_WEIGHTS.get(expertise.get(original_skill, "unknown"), 1.0)
         intersection_weight += weight
 
-    # Union avec poids (côté candidat)
+    # Union avec poids (cote candidat)
     union_weight = 0.0
     for skill_norm in cand_set | offer_set:
         if skill_norm in cand_set:
@@ -77,7 +77,7 @@ def weighted_jaccard(
 
 
 def skills_coverage(candidate_skills: List[str], offer_skills: List[str]) -> Dict[str, Any]:
-    """Analyse détaillée couverture compétences"""
+    """Analyse detaillee couverture competences"""
 
     cand_norm = {normalize_skill(s): s for s in candidate_skills}
     offer_norm = {normalize_skill(s): s for s in offer_skills}
@@ -106,9 +106,9 @@ def compute_skills_score(
     offer_skills: List[str],
     expertise_levels: Dict[str, str] = None
 ) -> Dict[str, Any]:
-    """Score compétences complet"""
+    """Score competences complet"""
 
-    # Jaccard pondéré (0-1)
+    # Jaccard pondere (0-1)
     weighted_jac = weighted_jaccard(candidate_skills, offer_skills, expertise_levels)
 
     # Couverture simple (0-1)

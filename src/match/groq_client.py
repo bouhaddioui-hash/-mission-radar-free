@@ -1,4 +1,4 @@
-# MissionRadar Free — Client Groq API (LLM Judge Gratuit)
+# MissionRadar Free  --  Client Groq API (LLM Judge Gratuit)
 # Llama-3.1-70B / Mixtral-8x7B - 14,400 req/jour gratuites
 
 import os
@@ -29,10 +29,10 @@ class GroqClient:
         schema: Dict = None,
         max_retries: int = 2
     ) -> Dict[str, Any]:
-        """Appel LLM Judge pour évaluation matching"""
+        """Appel LLM Judge pour evaluation matching"""
 
         messages = [
-            {"role": "system", "content": "Tu es un expert recrutement freelance Data/BI/Oracle. Évalue l'adéquation profil/mission. Réponds UNIQUEMENT en JSON valide."},
+            {"role": "system", "content": "Tu es un expert recrutement freelance Data/BI/Oracle. Evalue l'adequation profil/mission. Reponds UNIQUEMENT en JSON valide."},
             {"role": "user", "content": prompt}
         ]
 

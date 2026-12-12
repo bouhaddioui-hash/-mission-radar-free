@@ -1,4 +1,4 @@
-# MissionRadar Free — Configuration Loader
+# MissionRadar Free  --  Configuration Loader
 # Charge sources.yaml, profile.json, ollama_models.yaml
 
 from pathlib import Path
@@ -72,7 +72,7 @@ def load_ollama_config() -> OllamaConfig:
     return OllamaConfig(**data)
 
 def get_enabled_sources() -> List[SourceConfig]:
-    """Retourne la liste des sources activées"""
+    """Retourne la liste des sources activees"""
     data = load_sources()
     sources = []
     for s in data.get("sources", []):
@@ -81,7 +81,7 @@ def get_enabled_sources() -> List[SourceConfig]:
     return sources
 
 def get_source_by_name(name: str) -> Optional[SourceConfig]:
-    """Récupère une source par son nom"""
+    """Recupere une source par son nom"""
     for s in get_enabled_sources():
         if s.name == name:
             return s
@@ -104,7 +104,7 @@ def get_profile() -> Dict[str, Any]:
 def get_ollama_config() -> OllamaConfig:
     return load_ollama_config()
 
-# Accès direct aux sections profil courantes
+# Acces direct aux sections profil courantes
 def get_cv_skills() -> List[str]:
     return get_profile().get("cv", {}).get("skills", [])
 

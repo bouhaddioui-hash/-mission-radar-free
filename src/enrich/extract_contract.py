@@ -1,4 +1,4 @@
-# MissionRadar Free — Extraction Contrat + Formation/Jury via Ollama
+# MissionRadar Free  --  Extraction Contrat + Formation/Jury via Ollama
 
 import json
 from typing import List, Dict, Any
@@ -7,7 +7,7 @@ from enrich.prompts import CONTRACT_EXTRACTION_PROMPT, CONTRACT_SCHEMA
 
 
 def extract_contract(title: str, description: str) -> Dict[str, Any]:
-    """Extrait type de contrat et détection formation/jury"""
+    """Extrait type de contrat et detection formation/jury"""
 
     client = get_ollama_client()
 
@@ -32,7 +32,7 @@ def extract_contract(title: str, description: str) -> Dict[str, Any]:
         }
 
     except Exception as e:
-        print(f"⚠️ Contract extraction failed: {e}")
+        print(f"[WARN] Contract extraction failed: {e}")
         return fallback_contract_extract(title, description)
 
 

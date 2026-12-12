@@ -1,5 +1,5 @@
-# MissionRadar Free — Base RSS Parser
-# Utilisé par toutes les sources RSS
+# MissionRadar Free  --  Base RSS Parser
+# Utilise par toutes les sources RSS
 
 import httpx
 import feedparser
@@ -23,7 +23,7 @@ os.environ["SSL_CERT_FILE"] = certifi.where()
 
 
 def fetch_rss_feed(url: str, timeout: int = 30) -> feedparser.FeedParserDict:
-    """Récupère et parse un flux RSS/Atom"""
+    """Recupere et parse un flux RSS/Atom"""
     headers = {
         "User-Agent": "MissionRadarFree/1.0 (+https://github.com/your-repo/mission-radar-free)",
         "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml"
@@ -38,7 +38,7 @@ def fetch_rss_feed(url: str, timeout: int = 30) -> feedparser.FeedParserDict:
 
 
 def parse_rss_entry(entry: feedparser.FeedParserDict, source_name: str, feed_url: str) -> Optional[Dict[str, Any]]:
-    """Convertit une entrée RSS en dict brut"""
+    """Convertit une entree RSS en dict brut"""
 
     # Titre
     title = entry.get("title", "").strip()
@@ -100,7 +100,7 @@ def parse_rss_entry(entry: feedparser.FeedParserDict, source_name: str, feed_url
 
 
 def filter_rss_relevant(raw: Dict[str, Any], target_keywords: List[str]) -> bool:
-    """Filtre une entrée RSS par pertinence"""
+    """Filtre une entree RSS par pertinence"""
     text = f"{raw.get('title', '')} {raw.get('description', '')}".lower()
 
     # Exclusions contrat
@@ -111,7 +111,7 @@ def filter_rss_relevant(raw: Dict[str, Any], target_keywords: List[str]) -> bool
             if not has_freelance:
                 return False
 
-    # Au moins un mot-clé cible
+    # Au moins un mot-cle cible
     for kw in target_keywords:
         if kw.lower() in text:
             return True
@@ -120,12 +120,12 @@ def filter_rss_relevant(raw: Dict[str, Any], target_keywords: List[str]) -> bool
 
 
 def rss_to_normalized(raw: Dict[str, Any], source: str, target_keywords: List[str]) -> Optional[JobOffer]:
-    """Convertit entrée RSS filtrée → JobOffer normalisée"""
+    """Convertit entree RSS filtree -> JobOffer normalisee"""
 
     if not filter_rss_relevant(raw, target_keywords):
         return None
 
-    # Détections automatiques
+    # Detections automatiques
     full_text = f"{raw.get('title', '')} {raw.get('description', '')}"
 
     contract_type = detect_contract_type(full_text)
@@ -144,13 +144,13 @@ def rss_to_normalized(raw: Dict[str, Any], source: str, target_keywords: List[st
     tags = raw.get("tags", [])
     for tag in tags:
         tag_lower = tag.lower()
-        if any(loc in tag_lower for loc in ["paris", "lyon", "marseille", "lille", "toulouse", "bordeaux", "nantes", "strasbourg", "montpellier", "remote", "télétravail", "france"]):
+        if any(loc in tag_lower for loc in ["paris", "lyon", "marseille", "lille", "toulouse", "bordeaux", "nantes", "strasbourg", "montpellier", "remote", "teletravail", "france"]):
             location_raw = tag
             break
 
     if not location_raw:
         # Essayer de deviner depuis titre/description
-        for loc in ["paris", "lyon", "marseille", "lille", "toulouse", "bordeaux", "nantes", "remote", "télétravail"]:
+        for loc in ["paris", "lyon", "marseille", "lille", "toulouse", "bordeaux", "nantes", "remote", "teletravail"]:
             if loc in full_text.lower():
                 location_raw = loc.title()
                 break
@@ -192,19 +192,19 @@ import json
 
 
 def fetch_rss_source(urls: List[str], source_name: str, target_keywords: List[str], max_per_feed: int = 50) -> List[JobOffer]:
-    """Point d'entrée principal pour une source RSS multi-flux"""
+    """Point d'entree principal pour une source RSS multi-flux"""
     all_offers = []
 
     for url in urls:
         try:
-            print(f"  📡 Fetching {source_name}: {url}")
+            print(f"  [FETCH] Fetching {source_name}: {url}")
             feed = fetch_rss_feed(url)
 
             if feed.bozo and feed.bozo_exception:
-                print(f"  ⚠️ Parse warning: {feed.bozo_exception}")
+                print(f"  [WARN] Parse warning: {feed.bozo_exception}")
 
             entries = feed.entries[:max_per_feed]
-            print(f"  📥 {len(entries)} entrées")
+            print(f"  [FILE] {len(entries)} entrees")
 
             for entry in entries:
                 raw = parse_rss_entry(entry, source_name, url)
@@ -214,7 +214,7 @@ def fetch_rss_source(urls: List[str], source_name: str, target_keywords: List[st
                         all_offers.append(offer)
 
         except Exception as e:
-            print(f"  ❌ Error fetching {url}: {e}")
+            print(f"  [ERROR] Error fetching {url}: {e}")
             continue
 
     return all_offers

@@ -1,4 +1,4 @@
-# MissionRadar Free — Stockage SQLite + sqlite-vec
+# MissionRadar Free  --  Stockage SQLite + sqlite-vec
 # CRUD offres, embeddings, index vectoriel
 
 import sqlite3
@@ -18,7 +18,7 @@ SCHEMA_VERSION = 1
 
 
 def get_connection() -> sqlite3.Connection:
-    """Connexion SQLite avec extension vec chargée"""
+    """Connexion SQLite avec extension vec chargee"""
     conn = sqlite3.connect(DB_PATH)
     conn.enable_load_extension(True)
     try:
@@ -31,7 +31,7 @@ def get_connection() -> sqlite3.Connection:
 
 
 def init_database() -> None:
-    """Initialise la base avec schéma complet + table vectorielle"""
+    """Initialise la base avec schema complet + table vectorielle"""
     conn = get_connection()
     try:
         # Table principale offres
@@ -111,7 +111,7 @@ def init_database() -> None:
         );
         """)
 
-        # Version schéma
+        # Version schema
         conn.execute(
             "INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)",
             ("schema_version", str(SCHEMA_VERSION))
@@ -122,14 +122,14 @@ def init_database() -> None:
         )
 
         conn.commit()
-        print(f"✅ Database initialized at {DB_PATH}")
+        print(f"[OK] Database initialized at {DB_PATH}")
 
     finally:
         conn.close()
 
 
 def store_offers(offers: List[JobOffer]) -> int:
-    """Insère ou met à jour une liste d'offres"""
+    """Insere ou met a jour une liste d'offres"""
     if not offers:
         return 0
 
@@ -155,7 +155,7 @@ def store_offers(offers: List[JobOffer]) -> int:
             inserted += 1
 
         conn.commit()
-        print(f"💾 Stored {inserted} offers")
+        print(f"[SAVE] Stored {inserted} offers")
         return inserted
 
     finally:
@@ -177,7 +177,7 @@ def store_embeddings(embeddings: Dict[str, np.ndarray]) -> int:
             # S'assurer que c'est float32
             emb = np.asarray(emb, dtype=np.float32)
             if emb.shape != (768,):
-                print(f"⚠️ Embedding shape mismatch for {offer_id}: {emb.shape}")
+                print(f"[WARN] Embedding shape mismatch for {offer_id}: {emb.shape}")
                 continue
 
             # Convertir en bytes pour sqlite-vec
@@ -198,7 +198,7 @@ def store_embeddings(embeddings: Dict[str, np.ndarray]) -> int:
 
 
 def get_offer(offer_id: str) -> Optional[JobOffer]:
-    """Récupère une offre par ID"""
+    """Recupere une offre par ID"""
     conn = get_connection()
     try:
         cursor = conn.execute("SELECT * FROM offers WHERE id = ?", (offer_id,))
@@ -211,7 +211,7 @@ def get_offer(offer_id: str) -> Optional[JobOffer]:
 
 
 def get_offers_by_source(source: str, limit: int = 100) -> List[JobOffer]:
-    """Récupère les offres d'une source"""
+    """Recupere les offres d'une source"""
     conn = get_connection()
     try:
         cursor = conn.execute(
@@ -224,7 +224,7 @@ def get_offers_by_source(source: str, limit: int = 100) -> List[JobOffer]:
 
 
 def get_recent_offers(hours: int = 24, limit: int = 500) -> List[JobOffer]:
-    """Récupère les offres récentes"""
+    """Recupere les offres recentes"""
     cutoff = (datetime.now(timezone.utc) - timedelta(hours=hours)).isoformat()
     conn = get_connection()
     try:
@@ -238,7 +238,7 @@ def get_recent_offers(hours: int = 24, limit: int = 500) -> List[JobOffer]:
 
 
 def get_unmatched_offers(limit: int = 500) -> List[JobOffer]:
-    """Récupère les offres non encore matchées"""
+    """Recupere les offres non encore matchees"""
     conn = get_connection()
     try:
         cursor = conn.execute(
@@ -251,7 +251,7 @@ def get_unmatched_offers(limit: int = 500) -> List[JobOffer]:
 
 
 def get_matched_offers(min_score: int = 0, limit: int = 500) -> List[JobOffer]:
-    """Récupère les offres matchées avec score minimum"""
+    """Recupere les offres matchees avec score minimum"""
     conn = get_connection()
     try:
         cursor = conn.execute(
@@ -264,7 +264,7 @@ def get_matched_offers(min_score: int = 0, limit: int = 500) -> List[JobOffer]:
 
 
 def update_match_results(offer_id: str, match_data: Dict[str, Any]) -> bool:
-    """Met à jour les résultats de matching pour une offre"""
+    """Met a jour les resultats de matching pour une offre"""
     conn = get_connection()
     try:
         columns = list(match_data.keys())
@@ -311,7 +311,7 @@ def search_similar_offers(
 
 
 def get_embedding(offer_id: str) -> Optional[np.ndarray]:
-    """Récupère l'embedding d'une offre"""
+    """Recupere l'embedding d'une offre"""
     conn = get_connection()
     try:
         cursor = conn.execute(
@@ -344,7 +344,7 @@ def get_stats() -> Dict[str, Any]:
         cursor = conn.execute("SELECT contract_type, COUNT(*) as c FROM offers GROUP BY contract_type")
         stats['by_contract'] = {row['contract_type']: row['c'] for row in cursor.fetchall()}
 
-        # Matchés
+        # Matches
         cursor = conn.execute("SELECT COUNT(*) as c FROM offers WHERE match_score IS NOT NULL")
         stats['matched'] = cursor.fetchone()['c']
 
@@ -365,7 +365,7 @@ def get_stats() -> Dict[str, Any]:
         """)
         stats['verdict_distribution'] = {row['verdict']: row['c'] for row in cursor.fetchall()}
 
-        # Dernières 24h
+        # Dernieres 24h
         cutoff = (datetime.now(timezone.utc) - timedelta(hours=24)).isoformat()
         cursor = conn.execute("SELECT COUNT(*) as c FROM offers WHERE fetched_at >= ?", (cutoff,))
         stats['last_24h'] = cursor.fetchone()['c']
@@ -377,7 +377,7 @@ def get_stats() -> Dict[str, Any]:
 
 
 def cleanup_old_offers(days: int = 90) -> int:
-    """Nettoie les offres anciennes (garde les matchées)"""
+    """Nettoie les offres anciennes (garde les matchees)"""
     cutoff = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
     conn = get_connection()
     try:
