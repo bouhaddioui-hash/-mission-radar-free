@@ -1,15 +1,11 @@
-﻿# MissionRadar Free â€” Digest Quotidien (08:00)
-# Envoie rÃ©sumÃ© email des missions score â‰¥ 55
+﻿# MissionRadar Free — Digest Quotidien (08:00)
+# Envoie résumé email des missions score ≥ 55
 
 name: Daily Digest
 
 on:
   schedule:
-    - cron: '0 6 * * *'  # 08:00 Paris = 06:00 UTC (hiver) / 07:00 UTC (Ã©tÃ©)
-      # Note: GitHub Actions utilise UTC. Pour 08:00 Europe/Paris:
-      # Hiver (CET UTC+1): 07:00 UTC
-      # Ã‰tÃ© (CEST UTC+2): 06:00 UTC
-      # On utilise 06:00 UTC = 08:00 Ã©tÃ© / 07:00 hiver (acceptable)
+    - cron: "0 6 * * *"  # 08:00 Paris = 06:00 UTC (hiver) / 07:00 UTC (été)
   workflow_dispatch: {}
 
 permissions:
@@ -23,43 +19,22 @@ jobs:
     timeout-minutes: 10
 
     steps:
-      - name: Checkout repository
+      - name: Checkout repository with DB
         uses: actions/checkout@v4
 
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
-          cache: 'pip'
+          python-version: "3.11"
+          cache: "pip"
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Download final DB
-        uses: actions/download-artifact@v4
-        with:
-          name: missions-db-final
-          path: data/
-
-      - name: Download match output
-        uses: actions/download-artifact@v4
-        with:
-          name: match-output
-          path: data/
-
-      - name: Download digest output
-        uses: actions/download-artifact@v4
-        if: always()
-        with:
-          name: digest-output
-          path: data/
-
       - name: Run daily digest
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
         run: |
-          PYTHONPATH=src PYTHONPATH=src PYTHONPATH=src python -m src.notify.run_digest
-
-
+          PYTHONPATH=src python -m src.notify.run_digest
