@@ -1,4 +1,4 @@
-sources:
+﻿sources:
 - name: collective
   type: api
   enabled: true
@@ -21,7 +21,7 @@ sources:
   type: api
   enabled: false
   module: src.ingest.sources.indeed
-  description: Indeed Publisher API - Agrégateur global (25k req/mois gratuit)
+  description: Indeed Publisher API - AgrÃ©gateur global (25k req/mois gratuit)
   params:
     publisher_id: ${INDEED_PUBLISHER_ID}
     limit: 100
@@ -39,7 +39,7 @@ sources:
   type: rss
   enabled: false
   module: src.ingest.sources.malt_rss
-  description: Malt - Freelance tech (RSS avec filtres compétences/contrat/lieu)
+  description: Malt - Freelance tech (RSS avec filtres compÃ©tences/contrat/lieu)
   params:
     urls:
     - https://www.malt.fr/projects/rss?skills=oracle,pl-sql,informatica,powercenter,idmc,iics,business-analyst,data-analyst,data-engineer,amoa,product-owner,data-product&contract=freelance&location=paris,remote
@@ -49,7 +49,7 @@ sources:
   type: rss
   enabled: true
   module: src.ingest.sources.apec_rss
-  description: APEC - Cadres France (10 flux RSS ciblés)
+  description: APEC - Cadres France (10 flux RSS ciblÃ©s)
   params:
     urls:
     - https://www.apec.fr/candidat/recherche-emploi.html/emploi?motsCles=oracle+pl%2Fsql&typeContrat=M&lieux=75&teletravail=true&page=0&rss=true
@@ -100,7 +100,7 @@ sources:
   type: rss
   enabled: false
   module: src.ingest.sources.codeur_rss
-  description: Codeur.com - Freelance généraliste (RSS)
+  description: Codeur.com - Freelance gÃ©nÃ©raliste (RSS)
   params:
     urls:
     - https://www.codeur.com/projects/feed/rss?type=freelance&skills=oracle,informatica,data,business-analyst,architecte
@@ -132,7 +132,7 @@ sources:
   type: rss
   enabled: true
   module: src.ingest.sources.regionsjob_rss
-  description: RegionsJob - Régions France (RSS)
+  description: RegionsJob - RÃ©gions France (RSS)
   params:
     urls:
     - https://www.regionsjob.com/emploi/rss?contrat=freelance&motscles=oracle+informatica
@@ -166,7 +166,7 @@ sources:
   type: rss
   enabled: true
   module: src.ingest.sources.jobteaser_rss
-  description: JobTeaser - Jeunes diplômés (RSS)
+  description: JobTeaser - Jeunes diplÃ´mÃ©s (RSS)
   params:
     urls:
     - https://www.jobteaser.com/fr/jobs/rss?contract=freelance&search=oracle+data
@@ -192,7 +192,7 @@ sources:
   type: gmail
   enabled: true
   module: src.ingest.sources.google_alerts
-  description: Google Alerts → Gmail label 'Veille Missions' (couvre LinkedIn, WTTJ,
+  description: Google Alerts â†’ Gmail label 'Veille Missions' (couvre LinkedIn, WTTJ,
     entreprises, etc.)
   params:
     label: Veille Missions
@@ -202,23 +202,34 @@ sources:
   type: rss
   enabled: false
   module: src.ingest.sources.rsshub
-  description: RSSHub → LinkedIn Jobs (nécessite instance RSSHub déployée)
+  description: RSSHub â†’ LinkedIn Jobs (nÃ©cessite instance RSSHub dÃ©ployÃ©e)
   params:
     url: ${RSSHUB_URL}/linkedin/jobs/oracle+informatica+data+freelance/france
 - name: rsshub_wttj
   type: rss
   enabled: false
   module: src.ingest.sources.rsshub
-  description: RSSHub → Welcome to the Jungle
+  description: RSSHub â†’ Welcome to the Jungle
   params:
     url: ${RSSHUB_URL}/welcometothejungle/jobs/freelance+oracle+informatica+data
 - name: rsshub_glassdoor
   type: rss
   enabled: false
   module: src.ingest.sources.rsshub
-  description: RSSHub → Glassdoor
+  description: RSSHub â†’ Glassdoor
   params:
     url: ${RSSHUB_URL}/glassdoor/jobs/freelance+oracle+informatica+data/france
+- name: free_work
+  type: rss
+  enabled: true
+  module: src.ingest.sources.free_work_rss
+  description: Free-Work - Missions freelance IT/Data (RSS)
+  params:
+    urls:
+      - https://www.free-work.com/fr/tech-it/rss?contract=freelance&search=oracle+pl%2Fsql+informatica
+      - https://www.free-work.com/fr/tech-it/rss?contract=freelance&search=data+business+analyst
+      - https://www.free-work.com/fr/tech-it/rss?contract=freelance&search=power+bi+tableau
+      - https://www.free-work.com/fr/tech-it/rss?contract=freelance&search=architecte+donnees
 target_keywords:
   include:
   - oracle
@@ -237,7 +248,7 @@ target_keywords:
   - data governance
   - data quality
   - chef de projet data
-  - décisionnel
+  - dÃ©cisionnel
   - decisionnel
   - reporting
   - bi
@@ -251,7 +262,7 @@ target_keywords:
   - dba
   - administration
   - tuning
-  - modélisation
+  - modÃ©lisation
   - merise
   - uml
   - recueil
@@ -260,12 +271,12 @@ target_keywords:
   - scrum
   - data management
   - gouvernance
-  - qualité
+  - qualitÃ©
   - formateur
   - enseignant
   - vacataire
   - intervenant
-  - pédagogique
+  - pÃ©dagogique
   - trainer
   - jury
   - titre professionnel
@@ -273,10 +284,10 @@ target_keywords:
   - certification
   - soutenance
   - examen
-  - évaluateur
+  - Ã©valuateur
   - correcteur
   - membre de jury
-  - président de jury
+  - prÃ©sident de jury
   - python
   - java
   - javascript
@@ -304,7 +315,7 @@ target_keywords:
   - stage
   - alternance
   - permanent
-  - salarié
+  - salariÃ©
   - full-time
   - temps plein
 ingestion:
@@ -312,3 +323,4 @@ ingestion:
   timeout_seconds: 30
   dedup_window_days: 30
   min_relevance_score: 0.1
+
