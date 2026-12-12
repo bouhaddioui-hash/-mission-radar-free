@@ -1,5 +1,5 @@
-# MissionRadar Free — Healthcheck Sources (Hourly)
-# Ping chaque source → Alerte si down via Healthchecks.io
+﻿# MissionRadar Free â€” Healthcheck Sources (Hourly)
+# Ping chaque source â†’ Alerte si down via Healthchecks.io
 
 name: Healthcheck Sources
 
@@ -43,4 +43,4 @@ jobs:
           TECHMEUP_API_KEY: ${{ secrets.TECHMEUP_API_KEY }}
           RSSHUB_URL: ${{ secrets.RSSHUB_URL }}
         run: |
-          python -m src.monitoring.healthcheck
+          PYTHONPATH=src python -m src.monitoring.healthcheck
