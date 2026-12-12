@@ -108,7 +108,7 @@
   type: rss
   enabled: false
   module: src.ingest.sources.hopwork_rss
-  description: Hopwork - Freelance IT (RSS) - DISABLED: 403
+  description: "Hopwork - Freelance IT (RSS) - DISABLED: 403"
   params:
     urls:
     - https://www.hopwork.fr/missions/rss?skills=oracle,informatica,data
@@ -334,6 +334,7 @@ ingestion:
   timeout_seconds: 30
   dedup_window_days: 30
   min_relevance_score: 0.1
+
 
 
 
