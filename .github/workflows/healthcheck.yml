@@ -43,5 +43,6 @@ jobs:
           TECHMEUP_API_KEY: ${{ secrets.TECHMEUP_API_KEY }}
           RSSHUB_URL: ${{ secrets.RSSHUB_URL }}
         run: |
-          PYTHONPATH=src PYTHONPATH=src python -m src.monitoring.healthcheck
+          PYTHONPATH=src PYTHONPATH=src PYTHONPATH=src python -m src.monitoring.healthcheck
+
 

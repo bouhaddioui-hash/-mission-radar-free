@@ -60,5 +60,6 @@ jobs:
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
         run: |
-          PYTHONPATH=src PYTHONPATH=src python -m src.notify.run_digest
+          PYTHONPATH=src PYTHONPATH=src PYTHONPATH=src python -m src.notify.run_digest
+
 
