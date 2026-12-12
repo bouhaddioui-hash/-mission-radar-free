@@ -3,7 +3,7 @@
   type: api
   enabled: false
   module: src.ingest.sources.collective
-  description: Collective.work - Freelance tech France (API publique) - DISABLED: 403 Cloudflare
+  description: "Collective.work - Freelance tech France (API publique) - DISABLED: 403 Cloudflare"
   params:
     limit: 200
     contract_types:
@@ -49,7 +49,7 @@
   type: rss
   enabled: false
   module: src.ingest.sources.apec_rss
-  description: APEC - Cadres France (10 flux RSS ciblÃ©s) - DISABLED: 403
+  description: "APEC - Cadres France (10 flux RSS ciblÃ©s) - DISABLED: 403"
   params:
     urls:
     - https://www.apec.fr/candidat/recherche-emploi.html/emploi?motsCles=oracle+pl%2Fsql&typeContrat=M&lieux=75&teletravail=true&page=0&rss=true
@@ -150,7 +150,7 @@
   type: rss
   enabled: false
   module: src.ingest.sources.monster_rss
-  description: Monster France (RSS) - DISABLED: 403
+  description: "Monster France (RSS) - DISABLED: 403"
   params:
     urls:
     - https://rss.monster.fr/flux/freelance/oracle-informatica-data
@@ -166,7 +166,7 @@
   type: rss
   enabled: false
   module: src.ingest.sources.jobteaser_rss
-  description: JobTeaser - Jeunes diplÃ´mÃ©s (RSS) - DISABLED: 410 Gone
+  description: "JobTeaser - Jeunes diplÃ´mÃ©s (RSS) - DISABLED: 410 Gone"
   params:
     urls:
     - https://www.jobteaser.com/fr/jobs/rss?contract=freelance&search=oracle+data
@@ -334,5 +334,6 @@ ingestion:
   timeout_seconds: 30
   dedup_window_days: 30
   min_relevance_score: 0.1
+
 
 
