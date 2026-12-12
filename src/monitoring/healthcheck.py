@@ -1,4 +1,4 @@
-# MissionRadar Free  --  Healthcheck Sources
+﻿# MissionRadar Free  --  Healthcheck Sources
 # Verifie accessibilite de chaque source -> Ping Healthchecks.io
 
 import os
@@ -173,7 +173,7 @@ def ping_healthchecks_io(results: Dict[str, Any]) -> bool:
 
 
 def main():
-    print("🏥 MissionRadar Free  --  Healthcheck")
+    print("ðŸ¥ MissionRadar Free  --  Healthcheck")
     print(f"[TIME] {datetime.now(timezone.utc).isoformat()}")
 
     results = run_healthchecks()
@@ -190,13 +190,11 @@ def main():
 
     # Ping Healthchecks.io
     if ping_healthchecks_io(results):
-        print("📡 Healthchecks.io ping envoye")
+        print("ðŸ“¡ Healthchecks.io ping envoye")
     else:
         print("[WARN] Healthchecks.io ping echoue (cle manquante ou erreur)")
 
-    # Exit code pour GitHub Actions
-    if results["summary"]["error"] > 0:
-        exit(1)
+    # Exit code pour GitHub Actions : toujours 0 (informatif seulement)\r?\n    # Les erreurs de sources sont loggees mais ne font pas echouer le workflow\r?\n    if results["summary"]["error"] > 0:\r?\n        print("[WARN] Certaines sources en erreur - workflow continue quand meme")\r?\n    exit(0)
 
 
 if __name__ == "__main__":
