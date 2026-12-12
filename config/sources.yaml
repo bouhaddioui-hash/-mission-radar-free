@@ -1,9 +1,9 @@
 ﻿sources:
 - name: collective
   type: api
-  enabled: true
+  enabled: false
   module: src.ingest.sources.collective
-  description: Collective.work - Freelance tech France (API publique)
+  description: Collective.work - Freelance tech France (API publique) - DISABLED: 403 Cloudflare
   params:
     limit: 200
     contract_types:
@@ -12,16 +12,16 @@
     - france
 - name: kicklox
   type: api
-  enabled: false
+  enabled: true
   module: src.ingest.sources.kicklox
   description: Kicklox - Freelance IT France (API publique)
   params:
     limit: 100
 - name: indeed
   type: api
-  enabled: false
+  enabled: true
   module: src.ingest.sources.indeed
-  description: Indeed Publisher API - AgrÃ©gateur global (25k req/mois gratuit)
+  description: Indeed Publisher API - Agrégateur global (25k req/mois gratuit)
   params:
     publisher_id: ${INDEED_PUBLISHER_ID}
     limit: 100
@@ -47,9 +47,9 @@
     - https://www.malt.fr/projects/rss?skills=business-analyst,data-analyst,data-engineer,amoa,product-owner&contract=freelance&location=paris,remote
 - name: apec
   type: rss
-  enabled: true
+  enabled: false
   module: src.ingest.sources.apec_rss
-  description: APEC - Cadres France (10 flux RSS ciblÃ©s)
+  description: APEC - Cadres France (10 flux RSS ciblÃ©s) - DISABLED: 403
   params:
     urls:
     - https://www.apec.fr/candidat/recherche-emploi.html/emploi?motsCles=oracle+pl%2Fsql&typeContrat=M&lieux=75&teletravail=true&page=0&rss=true
@@ -106,9 +106,9 @@
     - https://www.codeur.com/projects/feed/rss?type=freelance&skills=oracle,informatica,data,business-analyst,architecte
 - name: hopwork
   type: rss
-  enabled: true
+  enabled: false
   module: src.ingest.sources.hopwork_rss
-  description: Hopwork - Freelance IT (RSS)
+  description: Hopwork - Freelance IT (RSS) - DISABLED: 403
   params:
     urls:
     - https://www.hopwork.fr/missions/rss?skills=oracle,informatica,data
@@ -148,9 +148,9 @@
     - https://www.cadremploi.fr/offres/rss?contrat=freelance&motscles=data
 - name: monster
   type: rss
-  enabled: true
+  enabled: false
   module: src.ingest.sources.monster_rss
-  description: Monster France (RSS)
+  description: Monster France (RSS) - DISABLED: 403
   params:
     urls:
     - https://rss.monster.fr/flux/freelance/oracle-informatica-data
@@ -164,9 +164,9 @@
     - https://www.stepstone.fr/emploi/rss?contract=freelance&keywords=oracle+informatica
 - name: jobteaser
   type: rss
-  enabled: true
+  enabled: false
   module: src.ingest.sources.jobteaser_rss
-  description: JobTeaser - Jeunes diplÃ´mÃ©s (RSS)
+  description: JobTeaser - Jeunes diplÃ´mÃ©s (RSS) - DISABLED: 410 Gone
   params:
     urls:
     - https://www.jobteaser.com/fr/jobs/rss?contract=freelance&search=oracle+data
@@ -188,6 +188,17 @@
   params:
     urls:
     - https://www.freelance-info.fr/missions/rss?skills=oracle,informatica,data
+- name: free_work
+  type: rss
+  enabled: true
+  module: src.ingest.sources.free_work_rss
+  description: Free-Work - Missions freelance IT/Data (RSS)
+  params:
+    urls:
+    - https://www.free-work.com/fr/tech-it/rss?contract=freelance&search=oracle+pl%2Fsql+informatica
+    - https://www.free-work.com/fr/tech-it/rss?contract=freelance&search=data+business+analyst
+    - https://www.free-work.com/fr/tech-it/rss?contract=freelance&search=power+bi+tableau
+    - https://www.free-work.com/fr/tech-it/rss?contract=freelance&search=architecte+donnees
 - name: google_alerts
   type: gmail
   enabled: true
